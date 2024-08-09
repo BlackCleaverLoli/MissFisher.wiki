@@ -74,7 +74,7 @@ https://github.com/BlackCleaverLoli/MissFisher/blob/main/MissFisher%20Snapshot.x
 * 国际服：启用 DailyRoutines 的 `钓饵切换指令` 功能。  
   
 **可选的：启用用户宏队列功能：**  
-* 启用某些 Dalamud 插件的用户宏队列及道具队列功能，以提高空天姬使用技能与强心剂的流畅性。
+* 启用某些 Dalamud 插件的用户宏队列及道具队列功能，以提高空天姬使用技能与强心剂的流畅性（如：DailyRoutines）。
 ## 验证自动功能
 #### 验证步骤如下：
 1. 确认角色拥有钓饵 `万能拟饵`（如没有，请购买 1 个）。
