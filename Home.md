@@ -10,7 +10,7 @@
 **请勿利用本触发器进行对他人不利的行为。**
 **本触发器系免费的，请勿倒卖本触发器，请勿修改作者署名。**
 ## 致谢
-**感谢 [@MnFeN](https://github.com/MnFeN/) [@Fragile](https://github.com/zfxsquare) [@欧尼棒棒](https://github.com/ONBBss/) 在空天姬开发时提供的大力支持！**
+**感谢 [@MnFeN](https://github.com/MnFeN/) [@Fragile](https://github.com/zfxsquare) [@欧尼棒棒](https://github.com/ONBBss/) 在空天姬开发时给予的大力支持与帮助！**
 ## 主要特性
 * 高可读性的自定义参数预设，面向目标钓法设计的参数结构，易于直接编写，无需通过其他工具导出。
 * 使用消息窗口输入默语命令，无需在 ACT 界面操作触发器，更可方便地保存在用户宏中。
