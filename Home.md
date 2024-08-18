@@ -3,9 +3,9 @@
 ## 安装
 见 [安装指南](https://github.com/BlackCleaverLoli/MissFisher/wiki/Installation-Guide)。
 ## 空天姬命令
-[空天姬命令](https://github.com/BlackCleaverLoli/MissFisher/wiki/Echo-Command)
-## 学习编写预设
-[如何编写空天姬预设](https://github.com/BlackCleaverLoli/MissFisher/wiki/Learn-Presets)
+见 [默语命令](https://github.com/BlackCleaverLoli/MissFisher/wiki/Echo-Command)
+## 空天姬预设
+见 [如何编写空天姬预设](https://github.com/BlackCleaverLoli/MissFisher/wiki/Learn-Presets)
 ## 注意事项
 **请勿利用本触发器进行对他人不利的行为。**
 **本触发器系免费的，请勿倒卖本触发器，请勿修改作者署名。**
