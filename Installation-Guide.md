@@ -7,7 +7,7 @@
 ### ACT 插件：
 * 高级触发器 Triggernometry `v1.2.0.115+`（[MnFeN‘s fork of Triggernometry](https://github.com/MnFeN/Triggernometry)）或 `v1.2.0.4+`（[Triggernometry](https://github.com/paissaheavyindustries/Triggernometry/releases)）。  
 （MnFeN‘s fork of Triggernometry 中更新器提供的鲶鱼精邮差 PostNamazu 版本可能不适用于空天姬）
-* 鲶鱼精邮差 PostNamazu `v1.3.3.0+`（[PostNamazu](https://github.com/Natsukage/PostNamazu/releases)）（国服请使用 [Cmd 分离的中间版本](https://github.com/Natsukage/PostNamazu/actions/runs/9699117182/artifacts/1645188741)）。
+* 鲶鱼精邮差 PostNamazu `v1.3.3.0+`（[PostNamazu](https://github.com/Natsukage/PostNamazu/releases)）（国服请使用 [Cmd 分离的中间版本](https://github.com/Natsukage/PostNamazu/actions/runs/9699117182/artifacts/1645188741)、[123 云盘](https://www.123pan.com/s/YJHhTd-gph13)）。
 * OverlayPlugin
 * 可选的：抹茶 Matcha（仅国服）
 ### Dalamud 插件：
