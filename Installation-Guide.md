@@ -70,7 +70,7 @@ https://github.com/BlackCleaverLoli/MissFisher/blob/main/MissFisher%20Snapshot.x
 3. 勾选 `Triggernometry.Utilities` 在 3 种情况下的 API 权限 - 点击 `确定` 以保存配置。
 ### Dalamud 相关配置：
 **启用更换钓饵命令功能：**  
-* 国服：启用 SimpleTweaksPlugin 的 `Bait Command` 功能。
+* 国服：启用 SimpleTweaksPlugin 的 `鱼饵指令`（Bait Command）功能，不要改动其主命令。
 * 国际服：启用 DailyRoutines 的 `钓饵切换指令` 功能。  
   
 **可选的：启用用户宏队列功能：**  
@@ -95,11 +95,14 @@ https://github.com/BlackCleaverLoli/MissFisher/blob/main/MissFisher%20Snapshot.x
 * **正确对 ACT 插件进行排序：**  
 按条目 [ACT 相关配置](#act-相关配置) 中提供的方法对 ACT 插件进行排序。  
    
-### 提示动作超时：
+### 提示动作超时： 
+* **正确对 ACT 插件进行排序：**  
+按条目 [ACT 相关配置](#act-相关配置) 中提供的方法对 ACT 插件进行排序。  
+### 提示换饵失败：
 * **更新鲶鱼精邮差 PostNamazu 到合适的版本：**  
 按条目 [ACT 插件](#act-插件) 的说明，安装合适版本的鲶鱼精邮差 PostNamazu。  
-MnFeN‘s fork of Triggernometry 中的高级触发器更新器提供的鲶鱼精邮差 PostNamazu 版本可能不适用于空天姬。  
-### 提示换饵失败：
+MnFeN‘s fork of Triggernometry 中的高级触发器更新器提供的鲶鱼精邮差 PostNamazu 版本可能不适用于空天姬。 
+
 * **正确对 ACT 插件进行排序：**  
 按条目 [ACT 相关配置](#act-相关配置) 中提供的方法对 ACT 插件进行排序。  
    
