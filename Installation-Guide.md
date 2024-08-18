@@ -5,9 +5,9 @@
 * 拥有已经完成 `Lv90` 职业任务的 `捕鱼人` 职业。
 * 消息窗口可正常显示这些频道的消息：`系统消息`、`默语` 以及 `自己的采集信息`（钓鱼信息）。
 ### ACT 插件：
-* 高级触发器 Triggernometry `v1.2.0.115+`（[MnFeN‘s fork of Triggernometry](https://github.com/MnFeN/Triggernometry)）或 `v1.2.0.4+`（[Triggernometry](https://github.com/paissaheavyindustries/Triggernometry/releases)）。  
+* 高级触发器 Triggernometry `v1.2.0.115+`（[MnFeN‘s fork of Triggernometry](https://github.com/MnFeN/Triggernometry)）  
 （MnFeN‘s fork of Triggernometry 中更新器提供的鲶鱼精邮差 PostNamazu 版本可能不适用于空天姬）
-* 鲶鱼精邮差 PostNamazu `v1.3.3.0+`（[PostNamazu](https://github.com/Natsukage/PostNamazu/releases)）（国服请使用 [Cmd 分离的中间版本](https://github.com/Natsukage/PostNamazu/actions/runs/9699117182/artifacts/1645188741)、或从 [123 云盘](https://www.123pan.com/s/YJHhTd-gph13) 获取）。
+* 鲶鱼精邮差 PostNamazu `v1.3.3.0+`（[PostNamazu](https://github.com/Natsukage/PostNamazu/releases)）（国服请使用 [Cmd 分离的中间版本](https://github.com/Natsukage/PostNamazu/actions/runs/9699117182/artifacts/1645188741)、或从 [123 云盘](https://www.123pan.com/s/YJHhTd-gph13) 获取）
 * OverlayPlugin
 * 可选的：抹茶 Matcha（仅国服）
 ### Dalamud 插件：
@@ -98,6 +98,15 @@ https://github.com/BlackCleaverLoli/MissFisher/blob/main/MissFisher%20Snapshot.x
 ### 提示动作超时： 
 * **正确对 ACT 插件进行排序：**  
 按条目 [ACT 相关配置](#act-相关配置) 中提供的方法对 ACT 插件进行排序。  
+   
+* **检查空天姬 MissFisher 的用户配置：**  
+打开空天姬 MissFisher 的 `用户配置` 窗口 - 检查其中的 `客户端` 设置项：  
+游戏客户端是国服，则选择 `国服`；  
+游戏客户端是国际服且选用语言是英语，则选择 `国际服-英文`；  
+游戏客户端是国际服且选用语言是日语，则选择 `国际服-日语`；  
+游戏客户端是国际服且安装了可使用中文宏的覆盖汉化补丁，则选择 `国服`；  
+然后 `保存` - 使用 `/e ktjdbg` 进行调试。  
+如果尝试了一个选项仍失败，请尝试另外两个选项，并进行调试。  
 ### 提示换饵失败：
 * **更新鲶鱼精邮差 PostNamazu 到合适的版本：**  
 按条目 [ACT 插件](#act-插件) 的说明，安装合适版本的鲶鱼精邮差 PostNamazu。  
@@ -111,15 +120,6 @@ MnFeN‘s fork of Triggernometry 中的高级触发器更新器提供的鲶鱼�
    
 * **启用提供更换钓饵的命令的 Dalamud 插件：**  
 找到条目 [启用更换命令换饵功能](#dalamud-相关配置) 中提到的任一 Dalamud 插件 - 启用其提供的更换钓饵命令功能。 
-   
-* **检查空天姬 MissFisher 的用户配置：**  
-打开空天姬 MissFisher 的 `用户配置` 窗口 - 检查其中的 `客户端` 设置项：  
-游戏客户端是国服，则选择 `国服`；  
-游戏客户端是国际服且选用语言是英语，则选择 `国际服-英文`；  
-游戏客户端是国际服且选用语言是日语，则选择 `国际服-日语`；  
-游戏客户端是国际服且安装了可使用中文宏的覆盖汉化补丁，则选择 `国服`；  
-然后 `保存` - 使用 `/e ktjdbg` 进行调试。  
-如果尝试了一个选项仍失败，请尝试另外两个选项，并进行调试。  
    
 * **配置 Dalamud 插件 Chat2 的相关功能：**  
 可能的解决方案：取消勾选 Chat2 的 `隐藏原版聊天窗口` - 使用 `回车键` 唤出一次原生消息窗口。如果仍然需要前文提到的功能可再次启用它。如果仍提示更换钓饵失败，请重启游戏。
