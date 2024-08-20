@@ -1,16 +1,18 @@
 # 空天姬 MissFisher
 空天姬是一个可使 FFXIV 钓鱼玩法自动化的 Triggernometry 触发器。
-## 安装
-见 [安装指南](https://github.com/BlackCleaverLoli/MissFisher/wiki/Installation-Guide)。
-## 空天姬命令
-见 [默语命令](https://github.com/BlackCleaverLoli/MissFisher/wiki/Echo-Command)
-## 空天姬预设
-见 [如何编写空天姬预设](https://github.com/BlackCleaverLoli/MissFisher/wiki/Learn-Presets)
-## 注意事项
+## 页面
+* **[安装指南](https://github.com/BlackCleaverLoli/MissFisher/wiki/Installation-Guide)**
+  
+* **[默语命令](https://github.com/BlackCleaverLoli/MissFisher/wiki/Echo-Command)**
+  
+* **[如何编写空天姬预设](https://github.com/BlackCleaverLoli/MissFisher/wiki/Learn-Presets)**
+## 注意
 **请勿利用本触发器进行对他人不利的行为。**
 **本触发器系免费的，请勿倒卖本触发器，请勿修改作者署名。**
 ## 致谢
 **感谢 [@MnFeN](https://github.com/MnFeN/) [@Fragile](https://github.com/zfxsquare) [@欧尼棒棒](https://github.com/ONBBss/) 在空天姬开发时给予的大力支持与帮助！**
+## 反馈
+**请至 QQ 群：[959153665](http://qm.qq.com/cgi-bin/qm/qr?_wv=1027&k=63jvtAHAPHWQ-OPTaoaX5RtOqk4MEVOn&authKey=G45B9uDTIztCX66qbP0B1pRSGU6pabIYMFYoYlDtYAQ42guIYY86q6HTJnjF%2BG3J&noverify=0&group_code=959153665)**
 ## 主要特性
 * 高可读性的自定义参数预设，面向目标钓法设计的参数结构，易于直接编写，无需通过其他工具导出。
 * 使用消息窗口输入默语命令，无需在 ACT 界面操作触发器，更可方便地保存在用户宏中。
