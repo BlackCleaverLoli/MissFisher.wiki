@@ -1,10 +1,6 @@
 # 空天姬 MissFisher
 空天姬是一个可使 FFXIV 钓鱼玩法自动化的 Triggernometry 触发器。
 ## 页面
-* **[安装指南](https://github.com/BlackCleaverLoli/MissFisher/wiki/Installation-Guide)**
-  
-* **[默语命令](https://github.com/BlackCleaverLoli/MissFisher/wiki/Echo-Command)**
-  
 * **[如何编写空天姬预设](https://github.com/BlackCleaverLoli/MissFisher/wiki/Learn-Presets)**
 ## 注意
 **请勿利用本触发器进行对他人不利的行为。**
