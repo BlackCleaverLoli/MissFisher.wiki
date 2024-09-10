@@ -9,7 +9,7 @@
   
 要编写空天姬预设，我们必须已经基本了解游戏中的钓鱼玩法，并且懂得使用一些工具网站来获得目标鱼类的信息。
    
-举例来说：假如我们想钓到 “红茶川水系下游” 的鱼王 [酿血鱼](https://fish.ffmomola.com/#/wiki?spotId=91&fishId=7696)……   
+举例来说：假如我们想钓到 “红茶川水系下游” 的鱼王 [酿血鱼](https://fish.ffmomola.com/#/wiki?spotId=91&fishId=7696) ……   
   
 ![QQ截图20240808225250](https://github.com/user-attachments/assets/00f2c813-533c-41c5-a53a-65085109b76d)  
   
