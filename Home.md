@@ -1,12 +1,12 @@
 # 空天姬 MissFisher
 ## 页面
-- **[如何编写空天姬预设](https://github.com/BlackCleaverLoli/MissFisher/wiki/Learn-Presets)**
+- **[如何编写预设](https://github.com/BlackCleaverLoli/MissFisher/wiki/Learn-Presets)**
 
-- **[空天姬 MissFisher 使用说明](https://github.com/BlackCleaverLoli/MissFisher/blob/main/README.md)**
+- **[README](https://github.com/BlackCleaverLoli/MissFisher/blob/main/README.md)**
 ## 金曦之遗辉的支持进度
 
 技能支持进度如下：
-暂译名|英文名|日文名|![Static Badge](https://img.shields.io/badge/Release-v1.5.13-32519b?labelColor=20376e)|![Static Badge](https://img.shields.io/badge/Snapshot-24w37b-D7D2EC?labelColor=92F8FC)
+暂译名|英文名|日文名|![Static Badge](https://img.shields.io/badge/MissFisher-v1.5.13-32519b?labelColor=20376e)|![Static Badge](https://img.shields.io/badge/Snapshot-24w37b-D7D2EC?labelColor=92F8FC)
 -|-|-|:-:|:-:
 举竿|Rest|竿上げ|⚠ 部分支持|✅ 完全支持
 熟练鱼篓|Spareful Hand|熟漁の妙案|⏱ 计划当中|⏱ 计划当中
