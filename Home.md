@@ -1,6 +1,6 @@
 # 空天姬 MissFisher
 ## 页面
-- **[如何编写预设](https://github.com/BlackCleaverLoli/MissFisher/wiki/Learn-Presets)**
+- **[学习编写空天姬预设](https://github.com/BlackCleaverLoli/MissFisher/wiki/Learn-Presets)**
 
 - **[README](https://github.com/BlackCleaverLoli/MissFisher/blob/main/README.md)**
 ## 金曦之遗辉的支持进度
