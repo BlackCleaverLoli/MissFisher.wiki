@@ -1,5 +1,5 @@
 # 学习编写空天姬预设
-> 写于 ![Static Badge](https://img.shields.io/badge/MissFisher-v1.6.0-32519b?labelColor=20376e) ![Static Badge](https://img.shields.io/badge/Snapshot-24w37c-D7D2EC?labelColor=92F8FC)
+> 写于 ![Static Badge](https://img.shields.io/badge/MissFisher-v1.6.0-32519b?labelColor=20376e) ![Static Badge](https://img.shields.io/badge/MissFisher-Snapshot--24w37c-D7D2EC?labelColor=92F8FC)
 ## 什么是空天姬预设？
 > 空天姬预设是一组由数字、符号与鱼类名称关键词组成的特殊文本，它告诉空天姬应该如何执行自动钓鱼功能。  
   
@@ -23,9 +23,10 @@
 
 为其加上 `/e ` 也就是默语频道命令，完整的命令如 `/e 平钓（蝲蛄丸子） ！！！=酿血鱼` ，将它发送到默语频道，空天姬就会开始自动钓鱼。
 
+## 格式验证
+要验证写好的预设是否可被 空天姬 MissFisher 接受，可直接输入到游戏，或者 [点击这里来测试](https://regex101.com/r/VKb0hB/1) 。
 
-术语
-------
+## 术语
 ### 断杆
 某些鱼类在抛竿后只会在一定的时间区间内咬饵，为了减少不必要的等待而使用提钩来提前结束抛竿状态，这一钓法被简体中文玩家社区称为 “断杆”。
 ### 饵鱼  
