@@ -3,9 +3,9 @@
 - **[学习编写空天姬预设](https://github.com/BlackCleaverLoli/MissFisher/wiki/Learn-Presets)**
 
 - **[README](https://github.com/BlackCleaverLoli/MissFisher/blob/main/README.md)**
-## 金曦之遗辉的支持进度
+## 金曦之遗辉的技能支持情况
 
-技能支持进度如下：
+金曦之遗辉的技能支持情况如下：
 暂译名|英文名|日文名|![Static Badge](https://img.shields.io/badge/MissFisher-v1.5.13-32519b?labelColor=20376e)|![Static Badge](https://img.shields.io/badge/MissFisher-Snapshot-D7D2EC?labelColor=92F8FC)
 -|-|-|:-:|:-:
 举竿|Rest|竿上げ|⚠ 部分支持|✅ 完全支持
