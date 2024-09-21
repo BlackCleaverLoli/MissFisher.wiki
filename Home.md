@@ -5,7 +5,7 @@
 - **[README](https://github.com/BlackCleaverLoli/MissFisher/blob/main/README.md)**
 ## 金曦之遗辉的技能支持情况
 金曦之遗辉的技能支持情况如下：
-中文名|英文名|日文名|![Static Badge](https://img.shields.io/badge/MissFisher-v1.5.13-32519b?labelColor=20376e)|![Static Badge](https://img.shields.io/badge/MissFisher-Snapshot-D7D2EC?labelColor=92F8FC)
+中文名|英文名|日文名|![Static Badge](https://img.shields.io/badge/MissFisher-Release-32519b?labelColor=20376e)|![Static Badge](https://img.shields.io/badge/MissFisher-Snapshot-D7D2EC?labelColor=92F8FC)
 -|-|-|:-:|:-:
 *歇杆*|*Rest*|*竿上げ*|⚠ 部分支持|✅ 完全支持
 *熟练妙招*|*Spareful Hand*|*熟漁の妙案*|⏱ 计划当中|⏱ 计划当中
