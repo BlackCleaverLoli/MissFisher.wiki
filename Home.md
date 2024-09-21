@@ -4,7 +4,6 @@
 
 - **[README](https://github.com/BlackCleaverLoli/MissFisher/blob/main/README.md)**
 ## 金曦之遗辉的技能支持情况
-
 金曦之遗辉的技能支持情况如下：
 中文名|英文名|日文名|![Static Badge](https://img.shields.io/badge/MissFisher-v1.5.13-32519b?labelColor=20376e)|![Static Badge](https://img.shields.io/badge/MissFisher-Snapshot-D7D2EC?labelColor=92F8FC)
 -|-|-|:-:|:-:
@@ -14,6 +13,8 @@
 *雄心之饵*|*Ambitious Lure*|*アンビシャスルアー*|⏱ 计划当中|⚠ 部分支持
 *谦逊之饵*|*Modest Lure*|*モデストルアー*|⏱ 计划当中|⚠ 部分支持
 *捕鱼人的慧眼*|*Fisher's Instinct*|*漁師の慧眼*|⚠ 部分支持|✅ 完全支持
+> 修订于 24 年 9 月 21 日  
+
 ## 反馈
 * **QQ 群：[959153665](http://qm.qq.com/cgi-bin/qm/qr?_wv=1027&k=63jvtAHAPHWQ-OPTaoaX5RtOqk4MEVOn&authKey=G45B9uDTIztCX66qbP0B1pRSGU6pabIYMFYoYlDtYAQ42guIYY86q6HTJnjF%2BG3J&noverify=0&group_code=959153665)**
 * **[Issues](https://github.com/BlackCleaverLoli/MissFisher/issues)**
