@@ -571,7 +571,7 @@
 > 之所以不写为正点 0900，因社区经验得出时间限制的鱼类，有效竿区间为最小时间 + 1ETmin、最大时间 - 1ETmin。  
 > 而空天姬会在到达最大时间那一刻停止抛竿，所以写为 0901-1700。
 ## 6.2 天气
-> 必须配置环境才能使用这一功能：[授予 API 权限](https://github.com/BlackCleaverLoli/MissFisher/wiki/Installation-Guide#%E6%8E%88%E4%BA%88%E8%84%9A%E6%9C%AC%E4%BB%A3%E7%A0%81-api-%E6%9D%83%E9%99%90%E6%AD%A4-api-%E4%BB%85%E4%BE%9B%E7%A9%BA%E5%A4%A9%E5%A7%AC%E8%AF%BB%E5%8F%96%E6%B8%B8%E6%88%8F%E5%86%85%E5%AD%98%E4%BB%A5%E8%8E%B7%E5%8F%96%E5%A4%A9%E6%B0%94%E4%BF%A1%E6%81%AF)
+> 必须配置环境才能使用这一功能：[授予 API 权限](https://github.com/BlackCleaverLoli/MissFisher#%E6%8E%88%E4%BA%88%E8%84%9A%E6%9C%AC%E4%BB%A3%E7%A0%81-api-%E6%9D%83%E9%99%90%E6%AD%A4-api-%E4%BB%85%E4%BE%9B-%E7%A9%BA%E5%A4%A9%E5%A7%AC-missfisher-%E8%AF%BB%E5%8F%96%E6%B8%B8%E6%88%8F%E5%86%85%E5%AD%98%E4%BB%A5%E8%8E%B7%E5%8F%96%E5%A4%A9%E6%B0%94%E4%BF%A1%E6%81%AF)
   
 在所有钓法参数后与目标参数的 `=` 号前之间插入被 `（）` 号包围并用 `、` 号或 `，` 号分割的艾欧泽亚天气，可使空天姬等待到当前区域的天气符合给定的天气时才抛竿，并在天气不符合给定天气时停止抛竿。
 - 空天姬仅能检测当前天气，而不能记忆或在启动前获取前置天气，所以此处只能写后置天气。
@@ -588,7 +588,7 @@
 
 ---
 ## 7. 钓饵
-> 必须配置环境才能使用这一功能：[启用 Dalamud 插件的更换钓饵命令功能](https://github.com/BlackCleaverLoli/MissFisher/wiki/Installation-Guide#dalamud-%E7%9B%B8%E5%85%B3%E9%85%8D%E7%BD%AE)
+> 必须配置环境才能使用这一功能：[Dalamud 相关配置](https://github.com/BlackCleaverLoli/MissFisher#dalamud-%E7%9B%B8%E5%85%B3%E9%85%8D%E7%BD%AE)
   
 在模式参数后使用 `（）` 号包围钓饵，可使空天姬自动将指定的钓饵挂到钓钩上。
 - 这样写，会使空天姬自动换上 “万能拟饵”：
