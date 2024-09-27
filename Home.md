@@ -7,7 +7,7 @@
 金曦之遗辉的技能支持情况如下：
 中文名|英文名|日文名|![Static Badge](https://img.shields.io/badge/MissFisher-1.6.0-32519b?labelColor=20376e)|![Static Badge](https://img.shields.io/badge/MissFisher-Snapshot-D7D2EC?labelColor=92F8FC)
 -|-|-|:-:|:-:
-*歇杆*|*Rest*|*竿上げ*|✅ 完全支持|✅ 完全支持
+*歇竿*|*Rest*|*竿上げ*|✅ 完全支持|✅ 完全支持
 *熟练妙招*|*Spareful Hand*|*熟漁の妙案*|⏱ 计划当中|⏱ 计划当中
 *大鱼的知识*|*Big-game Fishing*|*大物の知識*|✅ 完全支持|✅ 完全支持
 *雄心之饵*|*Ambitious Lure*|*アンビシャスルアー*|✅ 完全支持|✅ 完全支持
