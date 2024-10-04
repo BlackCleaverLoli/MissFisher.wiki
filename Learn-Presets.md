@@ -1,5 +1,5 @@
 # 学习编写空天姬预设
-> 适用于 ![Static Badge](https://img.shields.io/badge/MissFisher-v1.6.4-32519b?labelColor=20376e) ![Static Badge](https://img.shields.io/badge/MissFisher-Snapshot--24w40d-D7D2EC?labelColor=92F8FC)
+> 适用于 ![Static Badge](https://img.shields.io/badge/MissFisher-v1.6.5-32519b?labelColor=20376e) ![Static Badge](https://img.shields.io/badge/MissFisher-Snapshot--24w40f-D7D2EC?labelColor=92F8FC)
 ## 什么是空天姬预设？
 > 空天姬预设是一组由数字、符号与鱼类名称关键词组成的特殊文本，它告诉空天姬应该如何执行自动钓鱼功能。  
   
@@ -239,21 +239,23 @@
 > 在 ![Static Badge](https://img.shields.io/badge/MissFisher-v1.5.13-32519b?labelColor=20376e) 前，提供技巧提钩参数 `精准`时，将使空天姬在角色携带耐心系技能附加的负面效果时对所有给定的目标杆使用精准提钩。  
 > 这个特性已在 ![Static Badge](https://img.shields.io/badge/MissFisher-v1.5.13-32519b?labelColor=20376e) 被「修复」。
 ### 1.4.1 多重提钩
-我们可以像使用技巧提钩参数一样，在代表竿型的 `！` 号后写入多重提钩参数，来让空天姬对目标杆使用多重提钩系技能。接受的多重提钩参数是中文提钩系技能名的「前缀」。  
+我们可以像使用技巧提钩参数一样，在代表竿型的 `！` 号后写入多重提钩参数，来让空天姬对目标杆使用多重提钩系技能。接受的多重提钩参数可以是多重提钩的俗称或中文提钩系技能名的「前缀」。  
   
-在采集力不足以使用三重提钩时，空天姬不会转而使用双重提钩，而会使用普通提钩。
+在采集力不足以使用三重提钩时，空天姬不会转而使用双重提钩，而只会使用普通提钩。
   
 多重提钩参数如下：
 参数|描述
 :-:|-
+`双提`|对目标杆使用双重提钩，在携带耐心系技能效果时无效
+`三提`|对目标杆使用三重提钩，在携带耐心系技能效果时无效
 `双重`|对目标杆使用双重提钩，在携带耐心系技能效果时无效
 `三重`|对目标杆使用三重提钩，在携带耐心系技能效果时无效
 
 - 例如这样写，将使空天姬对中杆使用三重提钩：
 <pre>
-平钓 ！！<a href="#14-技巧提钩"><strong>三重</strong></a>
+平钓 ！！<a href="#14-技巧提钩"><strong>三提</strong></a>
 </pre>
-
+> ![Static Badge](https://img.shields.io/badge/MissFisher-v1.6.5-32519b?labelColor=20376e) 接受 `双提` / `三提`。
 ## 1.5 以小钓大
 使用 `》` 或 `>` 来连接不同阶段的目标杆参数，使空天姬在钓到饵鱼时自动以小钓大，以应对需要以小钓大才能钓到的目标鱼类。
 
