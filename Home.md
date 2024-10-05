@@ -1,6 +1,6 @@
 # 空天姬 MissFisher
 ## 页面
-- **[学习编写空天姬预设](https://github.com/BlackCleaverLoli/MissFisher/wiki/Learn-Presets)[（前往 Gitee 镜像）](https://gitee.com/bcloli/MissFisher/wikis/Learn-Presets)**
+- **[学习编写空天姬预设](https://github.com/BlackCleaverLoli/MissFisher/wiki/Learn-Presets) [ [Gitee 镜像](https://gitee.com/bcloli/MissFisher/wikis/Learn-Presets) ]**
 ## 金曦之遗辉的技能支持情况
 金曦之遗辉的技能支持情况如下：
 中文名|英文名|日文名|![Static Badge](https://img.shields.io/badge/MissFisher-1.6.0-32519b?labelColor=20376e)|![Static Badge](https://img.shields.io/badge/MissFisher-Snapshot-D7D2EC?labelColor=92F8FC)
