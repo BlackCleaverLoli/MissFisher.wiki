@@ -1,5 +1,5 @@
 # 学习编写空天姬预设
-> 适用于 ![Static Badge](https://img.shields.io/badge/MissFisher-v1.6.5-32519b?labelColor=20376e) ![Static Badge](https://img.shields.io/badge/MissFisher-Snapshot--24w40f-D7D2EC?labelColor=92F8FC)
+> 适用于 ![Static Badge](https://img.shields.io/badge/MissFisher-1.6.9-32519b?labelColor=20376e) ![Static Badge](https://img.shields.io/badge/MissFisher-Snapshot--24w40f-D7D2EC?labelColor=92F8FC)
 ## 什么是空天姬预设？
 > 空天姬预设是一组由数字、符号与鱼类名称关键词组成的特殊文本，它告诉空天姬应该如何执行自动钓鱼功能。  
   
@@ -205,7 +205,7 @@
 平钓 <a href="#13-竿时区间"><strong>6+12~8+13</strong></a>！！！
 </pre>
 
-- 在 ![Static Badge](https://img.shields.io/badge/MissFisher-v1.6.0-32519b?labelColor=20376e) 后，如只在竿时参数组中提供一个竿时，将使用此竿时减半后的值作为撒饵竿时，原来的值作为非撒饵竿时。
+- 在 ![Static Badge](https://img.shields.io/badge/MissFisher-1.6.0-32519b?labelColor=20376e) 后，如只在竿时参数组中提供一个竿时，将使用此竿时减半后的值作为撒饵竿时，原来的值作为非撒饵竿时。
 
   - 如这样写将应用 `5.15` 为撒饵最短竿时、 `10.3` 为非撒饵最短竿时、 `10.5` 为撒饵最长竿时、`21` 为非撒饵最长竿时：
 <pre>
@@ -228,19 +228,22 @@
 平钓 <a href="#131-最短或最长竿时"><strong>~7.3+12.9</strong></a>！！！
 </pre>
 ## 1.4 技巧提钩
-在表示鱼王杆的 `！！！` 后写 `精准`，可以让空天姬在角色携带耐心系技能附加的负面效果时对鱼王杆使用「精准提钩」。
+> ![Static Badge](https://img.shields.io/badge/MissFisher-1.5.13-32519b?labelColor=20376e) 后，提供技巧提钩参数 `精准` / `强力` 时，将只应用于鱼王杆。  
+> ![Static Badge](https://img.shields.io/badge/MissFisher-1.0.0-32519b?labelColor=20376e) 实装。  
+
+在表示鱼王杆的 `！！！` 后写 `精准`，可以使空天姬在角色携带耐心系状态效果时对鱼王杆使用「精准提钩」。
   
-不给出任何技巧提钩参数时，空天姬会在角色携带耐心系技能附加的负面效果时，默认对鱼王杆使用强力提钩。而在不携带前面提到的负面效果时，空天姬将使用普通的提钩。
+不给出任何技巧提钩参数时，空天姬会在角色携带耐心系状态效果时，默认对鱼王杆使用强力提钩。
   
 例如，在设定中是小体型鱼的鱼王「银镜鱼」咬饵时，需要使用精准提钩才能无视耐心系技能附加的提钩成功率降低负面效果：
 - 这样写，可以使空天姬对鱼王杆使用「精准提钩」。
 <pre>
 耐心 ！》！！！<a href="#14-技巧提钩"><strong>精准</strong></a>
 </pre>
-  
-> 在 ![Static Badge](https://img.shields.io/badge/MissFisher-v1.5.13-32519b?labelColor=20376e) 前，提供技巧提钩参数 `精准`时，将使空天姬在角色携带耐心系技能附加的负面效果时对所有给定的目标杆使用精准提钩。  
-> 这个特性已在 ![Static Badge](https://img.shields.io/badge/MissFisher-v1.5.13-32519b?labelColor=20376e) 被「修复」。
 ### 1.4.1 多重提钩
+> ![Static Badge](https://img.shields.io/badge/MissFisher-1.6.5-32519b?labelColor=20376e) 起，接受 `双提` / `三提`。  
+> ![Static Badge](https://img.shields.io/badge/MissFisher-1.6.5-32519b?labelColor=20376e) 实装。  
+
 我们可以像使用技巧提钩参数一样，在代表竿型的 `！` 号后写入多重提钩参数，来让空天姬对目标杆使用多重提钩系技能。接受的多重提钩参数可以是多重提钩的俗称或中文提钩系技能名的「前缀」。  
   
 在采集力不足以使用三重提钩时，空天姬不会转而使用双重提钩，而只会使用普通提钩。
@@ -257,7 +260,6 @@
 <pre>
 平钓 ！！<a href="#14-技巧提钩"><strong>三提</strong></a>
 </pre>
-> ![Static Badge](https://img.shields.io/badge/MissFisher-v1.6.5-32519b?labelColor=20376e) 接受 `双提` / `三提`。
 ## 1.5 以小钓大
 使用 `》` 或 `>` 来连接不同阶段的目标杆参数，使空天姬在钓到饵鱼时自动以小钓大，以应对需要以小钓大才能钓到的目标鱼类。
 
@@ -303,7 +305,7 @@
 耐心 ！》！！》<a href="#153-套娃"><strong>！！+！！！</strong></a>
 </pre>
 ## 1.6 优先竿型
-> 此条目系 ![Static Badge](https://img.shields.io/badge/MissFisher-v1.6.0-32519b?labelColor=20376e) 的内容，但已包括在最新的 `Snapshot` 版本中。  
+> ![Static Badge](https://img.shields.io/badge/MissFisher-1.6.0-32519b?labelColor=20376e) 实装。  
   
 在拍水目标参数后或以小钓大标识符 `》` 号后与竿时参数前插入被 `（）` 号包围的单个竿型参数，将使空天姬额外地对指定的竿型使用提钩，同时当到达给定的最大竿时后将继续等待而不执行断杆等操作。
   
@@ -329,7 +331,7 @@
   
 - 在携带拍击水面效果时空天姬不会提起给定的拍水竿型。
 
-- ![Static Badge](https://img.shields.io/badge/MissFisher-v1.6.0-32519b?labelColor=20376e) 当可用采集力不足以使用拍击水面与模式技能时，空天姬将不会提起给定的拍击水面竿型。
+- ![Static Badge](https://img.shields.io/badge/MissFisher-1.6.0-32519b?labelColor=20376e) 当可用采集力不足以使用拍击水面与模式技能时，空天姬将不会提起给定的拍击水面竿型。
 
   - 在拍击水面鱼名参数写 `拍` 或 `占位` 作为标识，可解除这个限制。
   
@@ -519,6 +521,9 @@
 耐心 ！》！！》！！+！！！=</a><a href="#514-套娃手法"><strong>套娃</strong>
 </pre>
 ### 5.1.5 引诱 雄心/谦逊之饵
+> ![Static Badge](https://img.shields.io/badge/MissFisher-1.6.9-32519b?labelColor=20376e) 起，修改为手法参数而非目标杆引诱参数。  
+> ![Static Badge](https://img.shields.io/badge/MissFisher-1.6.0-32519b?labelColor=20376e) 实装。  
+
 在目标参数的 `=` 号后写 `引诱` ，使空天姬在抛竿后使用「雄心之饵」或者「谦逊之饵」。
 
 与技巧提钩参数类似，空天姬会自动判断要使用的类型。
@@ -532,11 +537,10 @@
 
 - 像这样写会使空天姬在抛竿后使用雄心之饵：
 <pre>
-平钓 ！！！<a href="#515-引诱-雄心/谦逊之饵"><strong>引诱</strong></a>
+平钓 ！！！<a href="#515-引诱-雄心/谦逊之饵"><strong>=引诱</strong></a>
 </pre>
-> ![Static Badge](https://img.shields.io/badge/MissFisher-1.6.0-32519b?labelColor=20376e) 实装。  
-> ![Static Badge](https://img.shields.io/badge/MissFisher-1.6.9-32519b?labelColor=20376e) 起，引诱被改动为手法参数而非目标杆引诱参数。  
 ### 5.1.6 重随手法
+> ![Static Badge](https://img.shields.io/badge/MissFisher-1.6.4-32519b?labelColor=20376e) 实装。  
   
 存在目标最大竿时参数时，在目标参数的 `=` 号后写 `重随` 作为重随手法标识，将使空天姬在最大竿时使用 1 次「雄心/谦逊之饵」来重随抛竿快照。相关特性与引诱参数一致。
   
@@ -544,8 +548,8 @@
 <pre>
 平钓 ~7.3+12.9！！！精准=<a href="#516-重随手法"><strong>重随</strong></a>
 </pre>
-> ![Static Badge](https://img.shields.io/badge/MissFisher-1.6.4-32519b?labelColor=20376e) 实装。
 ## 5.2 目标计数
+> ![Static Badge](https://img.shields.io/badge/MissFisher-1.3.1-32519b?labelColor=20376e) 实装。  
 
 在目标参数的 `=` 号和目标参数之间插入整数并紧跟鱼名参数，然后使用 `；` 号分隔，可使空天姬对符合给定鱼名的鱼类进行计数，并显示计数悬浮窗。在计数到达给定的数量时，空天姬将播报完成。
 - 计数目标的统计将在重新输入另一个带有目标计数参数的预设、或跨越区域时重置。
@@ -556,7 +560,6 @@
 平钓 ~7.5！=<a href="#52-目标计数"><strong>30白金海马；</strong></a>收藏不撒饵
 </pre>
 
-> ![Static Badge](https://img.shields.io/badge/MissFisher-1.3.1-32519b?labelColor=20376e) 实装。
 ### 5.2.1 多组计数目标
 可最多插入 3 组计数目标。
   
@@ -637,7 +640,7 @@
 
 ---
 ## 10. 阶段
-> ![Static Badge](https://img.shields.io/badge/MissFisher-v1.6.0-32519b?labelColor=20376e)    
+> ![Static Badge](https://img.shields.io/badge/MissFisher-1.6.0-32519b?labelColor=20376e)    
   
 当指定了计数目标参数时，在所有钓法参数后与鱼识参数前插入 `》阶段` 作为参数前缀标识，然后紧接想要在满足给定的目标数量后切换的预设，再使用 `《` 作为结束符，可使空天姬在满足当前给定的目标数量时切换到指定的预设。
 
