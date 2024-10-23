@@ -654,13 +654,14 @@
 > ![Static Badge](https://img.shields.io/badge/MissFisher-1.7.0-32519b?labelColor=20376e) 支持更换游动饵。  
 > 必须配置环境才能使用这一功能：[Dalamud 相关配置](https://github.com/BlackCleaverLoli/MissFisher#dalamud-%E7%9B%B8%E5%85%B3%E9%85%8D%E7%BD%AE)
   
-在模式参数后使用 `（）` 号包围钓饵，可使空天姬自动将指定的钓饵挂到钓钩上。
+在模式参数后使用 `（）` 号包围钓饵，可使空天姬自动将指定的钓饵挂到钓钩上。  
+  
+在进行换饵动作时，如适用于使用游动饵的条件，将使用已有的游动饵以小钓大。  
 - 这样写，会使空天姬自动换上「万能拟饵」：
 <pre>
 平钓 <a href="#7-钓饵"><strong>（万能拟饵）</strong></a>all=、
 </pre>
 
-在进行换饵动作时，如适用于使用游动饵的条件，将使用已有的游动饵以小钓大。
 ---
 ## 8. 鱼识
 在前置鱼的钓法参数后写 `》鱼识` 作为鱼识参数的标识，然后紧接获得捕鱼人之识后想要切换的预设。
@@ -686,7 +687,7 @@
 
 ---
 ## 10. 阶段
-> ![Static Badge](https://img.shields.io/badge/MissFisher-1.6.0-32519b?labelColor=20376e)    
+> ![Static Badge](https://img.shields.io/badge/MissFisher-1.6.0-32519b?labelColor=20376e) 实装。    
   
 当指定了计数目标参数时，在所有钓法参数后与鱼识参数前插入 `》阶段` 作为参数前缀标识，然后紧接想要在满足给定的目标数量后切换的预设，再使用 `《` 作为结束符，可使空天姬在满足当前给定的目标数量时切换到指定的预设。
 
