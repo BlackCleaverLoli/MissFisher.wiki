@@ -3,7 +3,7 @@
 - **[学习编写空天姬预设](https://github.com/BlackCleaverLoli/MissFisher/wiki/Learn-Presets) [ [Gitee 镜像](https://gitee.com/bcloli/MissFisher/wikis/Learn-Presets) ]**
 ## 金曦之遗辉的技能支持情况
 金曦之遗辉的技能支持情况如下：
-中文名|英文名|日文名|![Static Badge](https://img.shields.io/badge/MissFisher-1.7.0-32519b?labelColor=20376e)|![Static Badge](https://img.shields.io/badge/MissFisher-Snapshot-D7D2EC?labelColor=92F8FC)
+中文名|英文名|日文名|![Static Badge](https://img.shields.io/badge/MissFisher-1.7.0+-32519b?labelColor=20376e)|![Static Badge](https://img.shields.io/badge/MissFisher-Snapshot-D7D2EC?labelColor=92F8FC)
 -|-|-|:-:|:-:
 *歇竿*|*Rest*|*竿上げ*|✅ 完全支持|✅ 完全支持
 *熟练妙招*|*Spareful Hand*|*熟漁の妙案*|✅ 完全支持|✅ 完全支持
