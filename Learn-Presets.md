@@ -414,7 +414,7 @@
 空天姬会将预设中的鱼名参数当做正则表达式与钓到鱼时系统发出的消息中的鱼名进行对比，若匹配成功则执行对应的动作。  
 - 鱼名参数不支持空格，也不支持以下划线作为空格分割单词，因此在输入英文鱼名时只能输入单个单词作为鱼名参数。
 
-- ![Static Badge](https://img.shields.io/badge/MissFisher-1.7.0-32519b?labelColor=20376e) 现在支持更便捷的鱼名参数写法，见 [4.4 三语集合符](#44-三语集合符) 。
+- ![Static Badge](https://img.shields.io/badge/MissFisher-1.7.0-32519b?labelColor=20376e) 现在支持更便捷的鱼名参数写法，见 [三语集合符](#44-三语集合符) 。
 
 鱼名除完全支持中文外，也支持英文与日文，同时还支持这些符号：
 符号|描述
@@ -578,7 +578,7 @@
 
 - 示例如：
 <pre>
-平钓 ！！=收藏品、<a href="#517-大鱼的知识"><strong>知识</strong></a>
+平钓 ！！=收藏品、<a href="#515-大鱼的知识"><strong>知识</strong></a>
 </pre>
 ### 5.1.6 引诱 雄心/谦逊之饵
 > ![Static Badge](https://img.shields.io/badge/MissFisher-1.6.9-32519b?labelColor=20376e) 起，修改为手法参数而非目标杆引诱参数。  
