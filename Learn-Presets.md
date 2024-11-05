@@ -1,5 +1,5 @@
 # 学习编写空天姬预设
-> 适用 ![Static Badge](https://img.shields.io/badge/MissFisher-Snapshot-D7D2EC?labelColor=92F8FC) 或 ![Static Badge](https://img.shields.io/badge/MissFisher-1.7.0+-32519b?labelColor=20376e)
+> 适用 ![Static Badge](https://img.shields.io/badge/MissFisher-Snapshot-D7D2EC?labelColor=92F8FC) 或 ![Static Badge](https://img.shields.io/badge/MissFisher-1.8.0+-32519b?labelColor=20376e)
 ## 什么是空天姬预设？
 > 空天姬预设是一组由数字、符号与鱼类名称关键词组成的特殊文本，它告诉空天姬应该如何执行自动钓鱼功能。  
   
