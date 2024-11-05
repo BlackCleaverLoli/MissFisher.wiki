@@ -597,7 +597,7 @@
 
 - 像这样写会使空天姬在抛竿后使用雄心之饵：
 <pre>
-平钓 ！！！<a href="#516-引诱-雄心谦逊之饵"><strong>=引诱</strong></a>
+平钓 ！！！=<a href="#516-引诱-雄心谦逊之饵"><strong>引诱</strong></a>
 </pre>
 ### 5.1.7 鱼影
 > ![Static Badge](https://img.shields.io/badge/MissFisher-1.7.0-32519b?labelColor=20376e) 实装。  
