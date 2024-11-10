@@ -643,7 +643,7 @@
 
 - 如宠物「魔法水桶」
 <pre>
-平钓 拍【妖祸克拉肯】！！！=【魔法水桶】<a href="#5110-钓组"><strong>钓组</strong></a>、引诱
+平钓 拍【妖祸克拉肯】！！！=魔法水桶<a href="#5110-钓组"><strong>钓组</strong></a>、引诱
 </pre>
 ## 5.2 目标计数
 > ![Static Badge](https://img.shields.io/badge/MissFisher-1.3.1-32519b?labelColor=20376e) 实装。  
