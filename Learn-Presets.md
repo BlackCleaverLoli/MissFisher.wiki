@@ -1,5 +1,5 @@
 # 学习编写空天姬预设
-> 适用 ![Static Badge](https://img.shields.io/badge/MissFisher-Snapshot-D7D2EC?labelColor=92F8FC) 或 ![Static Badge](https://img.shields.io/badge/MissFisher-1.8.0+-32519b?labelColor=20376e)
+> 适用 ![Static Badge](https://img.shields.io/badge/MissFisher-Snapshot-D7D2EC?labelColor=92F8FC) ![Static Badge](https://img.shields.io/badge/MissFisher-1.8.0+-32519b?labelColor=20376e)
 ## 什么是空天姬预设？
 > 空天姬预设是一组由数字、符号与鱼类名称关键词组成的特殊文本，它告诉空天姬应该如何执行自动钓鱼功能。  
   
@@ -24,7 +24,7 @@
 为其加上 `/e ` 也就是默语频道命令，完整的命令如 `/e 平钓（蝲蛄丸子） ！！！=酿血鱼` ，将它发送到默语频道，空天姬就会开始自动钓鱼。
 
 ## 格式验证
-要验证写好的预设是否可被 空天姬 MissFisher 接受，可直接输入到游戏，或者 [点击这里来尝试匹配](https://regex101.com/r/VKb0hB/13) 。
+要验证写好的预设是否可被 空天姬 MissFisher 接受，可直接输入到游戏，或者 [点击这里来尝试匹配](https://regex101.com/r/VKb0hB/15) 。
 
 ## 术语
 ### 断竿
