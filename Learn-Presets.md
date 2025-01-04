@@ -24,7 +24,7 @@
 为其加上 `/e ` 也就是默语频道命令，完整的命令如 `/e 平钓（蝲蛄丸子） ！！！=酿血鱼` ，将它发送到默语频道，空天姬就会开始自动钓鱼。
 
 ## 格式验证
-要验证写好的预设是否可被 空天姬 MissFisher 接受，可直接输入到游戏，或者 [点击这里来尝试匹配](https://regex101.com/r/VKb0hB/19) 。
+要验证写好的预设是否可被 空天姬 MissFisher 接受，可直接输入到游戏，或者 [点击这里来尝试匹配（v21）](https://regex101.com/r/VKb0hB/21) 。
 
 ## 术语
 ### 断竿
@@ -88,7 +88,8 @@
 - [8. 鱼识](#8-鱼识)  
 - [9. 自动预备](#9-自动预备)  
 - [10. 阶段](#10-阶段)  
-- [11. 注释](#11-注释)  
+- [11. 拍水后预设](#11-拍水后预设)  
+- [12. 注释](#12-注释)  
 - [结语](#结语)
 
 ***
@@ -251,13 +252,14 @@
 <pre>
 耐心 ！》！！！<a href="#14-技巧提钩"><strong>精准</strong></a>
 </pre>
-> **改动历史：**  
+  
+> ![Static Badge](https://img.shields.io/badge/MissFisher-1.11.1-32519b?labelColor=20376e) 若条件不允许三提将尝试双提或单体。  
 > ![Static Badge](https://img.shields.io/badge/MissFisher-1.5.13-32519b?labelColor=20376e) 后，提供技巧提钩参数 `精准` / `强力` 时，将只应用于鱼王竿。  
 > ![Static Badge](https://img.shields.io/badge/MissFisher-1.0.0-32519b?labelColor=20376e) 实装。
 ### 1.4.1 多重提钩
 我们可以像使用技巧提钩参数一样，在代表竿型的 `！` 号后写入多重提钩参数，来让空天姬对目标竿使用多重提钩系技能。接受的多重提钩参数可以是多重提钩的俗称或中文提钩系技能名的「前缀」。  
   
-在采集力不足以使用三重提钩时，空天姬不会转而使用双重提钩，而只会使用普通提钩。
+在采集力不足以使用三重提钩时，空天姬会尝试使用双重提钩或普通提钩。
   
 多重提钩参数如下：
 参数|描述
@@ -271,7 +273,7 @@
 <pre>
 平钓 ！！<a href="#14-技巧提钩"><strong>三提</strong></a>
 </pre>
-> **历史改动：**  
+  
 > ![Static Badge](https://img.shields.io/badge/MissFisher-1.6.5-32519b?labelColor=20376e) 起，接受 `双提` / `三提`。  
 > ![Static Badge](https://img.shields.io/badge/MissFisher-1.6.5-32519b?labelColor=20376e) 实装。  
 
@@ -345,7 +347,7 @@
 <pre>
 耐心 ！！》<a href="#16-额外竿型"><strong>（！！！）</strong></a>~20！！
 </pre>
-> **历史改动：**  
+  
 > ![Static Badge](https://img.shields.io/badge/MissFisher-1.8.24-32519b?labelColor=20376e) 从 `优先竿型` 更名为 `额外竿型`。  
 > ![Static Badge](https://img.shields.io/badge/MissFisher-1.6.0-32519b?labelColor=20376e) 实装。  
   
@@ -360,7 +362,7 @@
 <pre>
 平钓 ！<a href="#17-熟练妙招"><strong>《梅尔托尔虾虎</strong></a>
 </pre>
-> **历史改动：**  
+  
 > ![Static Badge](https://img.shields.io/badge/MissFisher-1.7.0-32519b?labelColor=20376e) 实装。  
 
 ---
@@ -432,7 +434,7 @@
 接受的多重提钩参数与通常时使用的 [多重提钩](#141-多重提钩) 参数一致。
 - 专一多重提钩参数在角色携带耐心系技能效果时将无效。  
 
-- 在采集力不足以使用三重提钩时，空天姬不会转而使用双重提钩，而会使用普通提钩。
+- 在采集力不足以使用三重提钩时，空天姬会转而尝试使用双重提钩或普通提钩。
   
 - 这样写将使空天姬在专一后使用「三重提钩」。
 <pre>
@@ -457,7 +459,7 @@
 
 
 鱼名参数写法大体上分 4 类，下面将举例介绍它们的特点。
-> **历史改动：**  
+  
 > ![Static Badge](https://img.shields.io/badge/MissFisher-1.8.24-32519b?labelColor=20376e) 重新整理了可用的特殊符号。  
 ## 4.1 基本匹配
 在写拍水鱼名或专一鱼名时，可省略绝大部分字词而仅留下对应钓场中该特定鱼类独有的字词。这样的简写可以帮助我们将预设写得更加简洁（但极大降低了信息量）。
@@ -484,7 +486,7 @@
 <pre>
 平钓 拍！<a href="#42-多单元匹配"><strong>（蝲蛄、Crayfish、ザリガニ、鲢鱼、Chub、チャブ）</strong></a>！！！
 </pre>
-> **历史改动：**  
+  
 > ![Static Badge](https://img.shields.io/badge/MissFisher-1.7.0-32519b?labelColor=20376e) 不再支持使用逗号分割。
 
 ## 4.3 正则匹配
@@ -530,7 +532,7 @@
 耐心 ！<a href="#44-三语集合符"><strong>【36470】</strong></a>》！！！
 </pre>
 
-> **历史改动：**  
+  
 > ![Static Badge](https://img.shields.io/badge/MissFisher-1.7.0-32519b?labelColor=20376e) 实装。
 
 ---
@@ -622,7 +624,7 @@
 <pre>
 平钓 ！！=收藏品、<a href="#515-大鱼的知识"><strong>知识</strong></a>
 </pre>
-> **历史改动：**  
+  
 > ![Static Badge](https://img.shields.io/badge/MissFisher-1.6.0-32519b?labelColor=20376e) 实装。  
 
 ### 5.1.6 引诱 雄心/谦逊之饵  
@@ -642,7 +644,7 @@
 <pre>
 平钓 ！！！=<a href="#516-引诱-雄心谦逊之饵"><strong>引诱</strong></a>
 </pre>
-> **历史改动：**  
+  
 > ![Static Badge](https://img.shields.io/badge/MissFisher-1.6.9-32519b?labelColor=20376e) 起，修改为手法参数而非目标竿引诱参数。  
 > ![Static Badge](https://img.shields.io/badge/MissFisher-1.6.0-32519b?labelColor=20376e) 实装。
 ### 5.1.7 鱼影
@@ -653,7 +655,7 @@
 平钓 拍！！【佐戈蝎、瀑布徨灵】21~！！=收藏、<a href="#517-鱼影"><strong>鱼影</strong></a>、不撒饵//佐戈秃鹰
 </pre>
 
-> **历史改动：**  
+  
 > ![Static Badge](https://img.shields.io/badge/MissFisher-1.7.0-32519b?labelColor=20376e) 实装。  
 
 ### 5.1.8 重随手法
@@ -663,7 +665,7 @@
 <pre>
 平钓 ~7.3+12.9！！！精准=<a href="#518-重随手法"><strong>重随</strong></a>
 </pre>
-> **历史改动：**  
+  
 > ![Static Badge](https://img.shields.io/badge/MissFisher-1.6.4-32519b?labelColor=20376e) 实装。  
   
 ### 5.1.9 鱼眼
@@ -681,7 +683,7 @@
 <pre>
 平钓 拍！！【卡利班骨头鱼】！！！=【奸隐鱼】<a href="#519-鱼眼"><strong>鱼眼</strong></a>、引诱
 </pre>
-> **历史改动：**  
+  
 > ![Static Badge](https://img.shields.io/badge/MissFisher-1.8.0-32519b?labelColor=20376e) 实装。  
 
 ### 5.1.10 钓组
@@ -691,7 +693,7 @@
 <pre>
 平钓 拍【妖祸克拉肯】！！！=魔法水桶、<a href="#5110-钓组"><strong>钓组</strong></a>、引诱
 </pre>
-> **历史改动：**  
+  
 > ![Static Badge](https://img.shields.io/badge/MissFisher-1.8.0-32519b?labelColor=20376e) 实装。  
 
 ### 5.1.11 多提优先  
@@ -703,7 +705,7 @@
 平钓 ！三提=<a href="#5111-多提优先"><strong>多提优先</strong></a>
 </pre>
 
-> **历史改动：**  
+  
 > ![Static Badge](https://img.shields.io/badge/MissFisher-1.8.24-32519b?labelColor=20376e) 实装。
 
 ### 5.1.12 不收集  
@@ -717,7 +719,7 @@
 <pre>
 大鱼 ~22！！》23~！！！双重=重随、收藏品、多提、<a href="#5112-不收集"><strong>不收集</strong></a>
 </pre>
-> **历史改动：**  
+  
 > ![Static Badge](https://img.shields.io/badge/MissFisher-1.8.24-32519b?labelColor=20376e) 实装。
 ## 5.2 目标计数
 在目标参数的 `=` 号和目标参数之间插入整数并紧跟鱼名参数，然后使用 `；` 号分隔，可使空天姬对符合给定鱼名的鱼类进行计数，并显示计数悬浮窗。在计数到达给定的数量时，空天姬将播报完成。
@@ -729,7 +731,7 @@
 平钓 ~7.5！=<a href="#52-目标计数"><strong>30白金海马；</strong></a>收藏不撒饵
 </pre>
 
-> **历史改动：**  
+  
 > ![Static Badge](https://img.shields.io/badge/MissFisher-1.3.1-32519b?labelColor=20376e) 实装。  
 
 ### 5.2.1 多组计数目标
@@ -772,7 +774,7 @@
 <pre>
 耐心 ！》！！！精准<a href="#62-天气"><strong>0901-1600（碧空、晴朗）</strong></a>=银镜鱼
 </pre>
-> **历史改动：**  
+  
 > ![Static Badge](https://img.shields.io/badge/MissFisher-1.8.0-32519b?labelColor=20376e) 不再需要开启 API。  
 > ![Static Badge](https://img.shields.io/badge/MissFisher-1.5.2-32519b?labelColor=20376e) 实装。  
   
@@ -787,12 +789,12 @@
 平钓 <a href="#7-钓饵"><strong>（万能拟饵）</strong></a>all=、
 </pre>
 
-> **历史改动：**  
+  
 > ![Static Badge](https://img.shields.io/badge/MissFisher-1.8.0-32519b?labelColor=20376e) 不再依赖卫月插件。  
 > ![Static Badge](https://img.shields.io/badge/MissFisher-1.7.0-32519b?labelColor=20376e) 支持更换游动饵。  
 ---
 ## 8. 鱼识
-在前置鱼的钓法参数后写 `》鱼识` 作为鱼识参数的标识，然后紧接获得捕鱼人之识后想要切换的预设。
+在所有前置参数后写 `》鱼识` 作为鱼识参数的标识，然后紧接获得捕鱼人之识后想要切换的预设。
   
 - 在鱼识效果结束或鱼识内抛出的有效竿回归到自由态时，将切换回原来的预设。
   
@@ -842,15 +844,30 @@
 平钓（金属亮片）拍！夕！=3蝎；<a href="#10-阶段"><strong>》阶段 平钓拍！蝎！0501-0700（碧空）《</strong></a> 》鱼识 平钓（巨型大蚊）拍！[夕蝎]！！！0501-0700（碧空）=云海蝴蝶螺
 </pre>
 
-> **历史改动：**  
+  
 > ![Static Badge](https://img.shields.io/badge/MissFisher-1.6.0-32519b?labelColor=20376e) 实装。    
   
 ---
-## 11. 注释  
+## 11. 拍水后预设
+在所有前置参数及阶段预设参数后（即鱼识参数的位置）写 `》拍水后` 作为拍水后预设参数的标识，然后紧接想要在获得拍击水面效果后切换的预设。
+  
+- 在拍击水面效果失去时，将切换回原来的预设。
+- 因参数位相同，与鱼识预设参数互相冲突。
+- 当提供了阶段参数时，不会像鱼识参数那样在所有阶段内生效。
+  - 但当存在阶段参数时，切换到了带有鱼识参数的预设后，最后提供的鱼识参数仍会在所有阶段内生效。
+
+如「克雷拉鲤」。
+- 像这样可以在钓需要鱼影的实用鱼类时，节省大鱼猎手和引诱的采集力开销：
+<pre>
+平钓 （嘭嘭拟饵）拍【蛇头鳢】！！=不撒饵<a href="#11-拍水后预设"><strong>》拍水后 大鱼 （嘭嘭拟饵）！！=收藏、鱼影、不撒饵</strong></a>
+</pre>
+
+> ![Static Badge](https://img.shields.io/badge/MissFisher-1.11.0-32519b?labelColor=20376e) 实装。 
+---
+## 12. 注释  
   
 在所有参数后写 `//` 紧接文本作为参数注释。注释在目前版本不会影响任何空天姬功能。
 
-> **历史改动：**  
 > ![Static Badge](https://img.shields.io/badge/MissFisher-1.10.6-32519b?labelColor=20376e) 不再接受 `\\` 作为注释开头。    
 ---
 ## 结语
