@@ -253,7 +253,7 @@
 耐心 ！》！！！<a href="#14-技巧提钩"><strong>精准</strong></a>
 </pre>
   
-> ![Static Badge](https://img.shields.io/badge/MissFisher-1.11.1-32519b?labelColor=20376e) 若条件不允许三提将尝试双提或单体。  
+> ![Static Badge](https://img.shields.io/badge/MissFisher-1.11.1-32519b?labelColor=20376e) 若条件不允许三提将尝试双提或单提。  
 > ![Static Badge](https://img.shields.io/badge/MissFisher-1.5.13-32519b?labelColor=20376e) 后，提供技巧提钩参数 `精准` / `强力` 时，将只应用于鱼王竿。  
 > ![Static Badge](https://img.shields.io/badge/MissFisher-1.0.0-32519b?labelColor=20376e) 实装。
 ### 1.4.1 多重提钩
