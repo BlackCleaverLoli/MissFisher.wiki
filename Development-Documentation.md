@@ -196,6 +196,1359 @@ string 前置类型ID转前置类型文本(int id)
     }  
     ```  
   
+## 表达式解析  
+按触发器动作顺序  
+```csharp  
+async Task 空天姬初始化处理(string param, string type)  
+{  
+    // 下文中可能会用「钓法」来称呼「钓法表达式」  
+    // 钓法表达式就是像这样的一串东西：平钓（万能拟饵）全部=不撒饵  
+  
+    // Action 2: 在接收新的钓法时中断「抛竿前技能动作」（保留抛竿后的例如提钩判断、引诱、计时器等）  
+    CancelFolder("ce3bfe6d-61e7-4804-9b54-aa2a84b8b6c0"); // <Action OrderNumber="2" FolderOp="CancelFolder" FolderId="ce3bfe6d-61e7-4804-9b54-aa2a84b8b6c0" TriggerOp="DisableTrigger" />  
+  
+    // Action 3: 目的同上  
+    UnsetListRegex("^空天姬动作"); // <Action OrderNumber="3" ListVariableOp="UnsetRegex" ListVariableName="^空天姬动作" />  
+  
+    // Action 6: 取消窗口期计时器（例如一个计时器在倒数结束后触发进入窗口期的事件）  
+    CancelFolder("fed11fb2-4207-4c71-9a45-06489a8c3da9"); // <Action OrderNumber="6" FolderOp="CancelFolder" FolderId="fed11fb2-4207-4c71-9a45-06489a8c3da9" />  
+  
+    // Action 7: 取消鱼眼部分的动作和计时器（鱼眼属于额外的组件）  
+    CancelFolder("f6b33082-96a1-48f6-97d2-e97d52059c68"); // <Action OrderNumber="7" FolderOp="CancelFolder" FolderId="f6b33082-96a1-48f6-97d2-e97d52059c68" />  
+  
+    // Action 12: 初始化暂停控制  
+    // 如果接收新的钓法时不处在自动状态，清除暂停标记  
+    // 参数 就是基本模式，在空天姬内部以1-3表示平钓、大鱼、耐心，如果不处在自动状态，这个参数会是空  
+    if (参数() == "0") // <ConditionSingle ExpressionL="${ev:空天姬参数}" ExpressionR="0" />  
+    {  
+        空天姬控制暂停 = ""; // <Action OrderNumber="12" VariableName="空天姬控制暂停" />  
+    }  
+  
+    // Action 13: 清除旧的从钓法中取得自动部分的变量（保留钓法阶段、手法阶段）  
+    // 例如目标竿参数、窗口期参数、饵鱼模式、定时、换饵部分的  
+    UnsetVariableRegex("^空天姬(?:(?:拍|专一)(?:占位|最|竿型|目标|多提)|大鱼[^猎]|最[^后]|目标|参数|超出窗口|预设|换饵|钓饵|预拍水|天气|饵鱼模式|阶段参数|手法|定时|拍水后)"); // <Action OrderNumber="13" VariableOp="UnsetRegex" VariableName="^空天姬..." />  
+  
+    // Action 14: 清除鱼识参数  
+    // 如果接受新钓法时阶段类型不是1，清除鱼识参数  
+    if (空天姬阶段模式 != 1) // <ConditionSingle ExpressionL="${v:空天姬阶段模式}" ExpressionR="1" ConditionType="NumericNotEqual" />  
+    {  
+        UnsetVariableRegex("^空天姬鱼识参数"); // <Action OrderNumber="14" VariableOp="UnsetRegex" VariableName="^空天姬鱼识参数" />  
+    }  
+  
+    // Action 15: 销毁鱼识绝命竿标志  
+    空天姬鱼识绝命竿 = ""; // <Action OrderNumber="15" VariableName="空天姬鱼识绝命竿" />  
+  
+    // Action 16: 清除目标表  
+    // 如果处在海钓，且新钓法中含有参数“计数目标1”或当前是成就模式时，销毁目标表格  
+    if (  
+        (控制海域阶段() == "0" && (计数目标1 != ""||控制海钓标识 == "2")) // <ConditionGroup><ConditionSingle ExpressionL="0${v:空天姬控制海域阶段}" ExpressionR="0" /><ConditionSingle ExpressionL="${空天姬计数目标1}" ExpressionR="" ConditionType="StringNotEqualCase" /></ConditionGroup>  
+    )  
+    {  
+        UnsetTableRegex("^空天姬目标"); // <Action OrderNumber="16" TableVariableOp="UnsetRegex" TableVariableName="^空天姬目标" />  
+    }  
+  
+    // Action 17: 设置原参数  
+    // 用来保留切换钓法前的旧钓法，例如切换到鱼识的钓法，在失去鱼识后，将切换到进入鱼识前的旧钓法  
+    //   
+    if (  
+        !鱼识模式() && // <ConditionSingle ExpressionL="${ev:空天姬鱼识模式}" ExpressionR="0" />  
+        空天姬阶段模式 != 1 && // <ConditionSingle ExpressionL="${v:空天姬阶段模式}" ExpressionR="1" ConditionType="NumericNotEqual" />  
+        !拍水模式() // <ConditionSingle ExpressionL="${ev:空天姬拍水模式}" ExpressionR="0" />  
+    )  
+    {  
+        空天姬原参数 = 原参数; // <Action OrderNumber="17" VariableOp="SetString" VariableName="空天姬原参数" VariableExpression="${空天姬原参数}" />  
+    }  
+  
+    // Action 18: 设置阶段参数  
+    if (阶段参数 != "" && 计数目标1 != "") // <ConditionSingle ExpressionL="${空天姬阶段参数}" ConditionType="StringNotEqualCase" /><ConditionSingle ExpressionL="${空天姬计数目标1}" ConditionType="StringNotEqualCase" />  
+    {  
+        空天姬阶段参数 = 阶段参数; // <Action OrderNumber="18" VariableOp="SetString" VariableName="空天姬阶段参数" VariableExpression="${空天姬阶段参数}" />  
+    }  
+  
+    // Action 19: 设置鱼识参数  
+    if (鱼识参数 != "") // <ConditionSingle ExpressionL="${空天姬鱼识参数}" ConditionType="StringNotEqualCase" />  
+    {  
+        空天姬鱼识参数 = 鱼识参数; // <Action OrderNumber="19" VariableOp="SetString" VariableName="空天姬鱼识参数" VariableExpression="${空天姬鱼识参数}" />  
+    }  
+  
+    // Action 20: 设置拍水后预设  
+    if (拍水后预设 != "") // <ConditionSingle ExpressionL="${空天姬拍水后预设}" ConditionType="StringNotEqualCase" />  
+    {  
+        空天姬拍水后预设 = 拍水后预设; // <Action OrderNumber="20" VariableOp="SetString" VariableName="空天姬拍水后预设" VariableExpression="${空天姬拍水后预设}" />  
+    }  
+  
+    // Action 21: 设置参数  
+    空天姬参数 = param switch  
+    {  
+        "平钓" => 1,  
+        "大鱼" => 2,  
+        "耐心" => 3,  
+        _ => 空天姬参数  
+    }; // <Action OrderNumber="21" VariableOp="SetNumeric" VariableExpression="${?d: 平钓 = 1 , 大鱼 = 2 , 耐心 = 3 [${param}] }" />  
+  
+    // Action 22: 设置钓饵  
+    // 如果提供的钓饵名不是任一鱼类的中文名或任一鱼类的ID，应该返回报错  
+    // 目前表达式中的钓饵参数只会使用钓饵的中文名或ID  
+    // 需要支持ID是因为在宇宙探索中有同名不同ID的钓饵  
+    if (钓饵 != "" && 空天姬钓饵名.IndexOf(钓饵) != 0) // <ConditionSingle ExpressionL="${空天姬钓饵}" ConditionType="StringNotEqualCase" /><ConditionSingle ExpressionL="${pl:空天姬钓饵名.indexof(${空天姬钓饵})}" ExpressionR="0" ConditionType="NumericNotEqual" />  
+    {  
+        空天姬钓饵 = 钓饵; // <Action OrderNumber="22" VariableOp="SetString" VariableName="空天姬钓饵" VariableExpression="${空天姬钓饵}" />  
+    }  
+  
+    // Action 23: 设置天气  
+    // 如果提供的天气名不是任一天气的中文名，应该返回报错  
+    // 目前表达式中的天气参数只会使用天气的中文名  
+    // 因为天气中有同名不同ID的，在判断时应该将当前的天气转换为中文名来判断，会在天气模块继续解释  
+    if (天气 != "" && Regex.IsMatch(空天姬天气集合, 天气.Replace("、", "|"))) // <ConditionSingle ExpressionL="${空天姬天气}" ConditionType="StringNotEqualCase" /><ConditionSingle ExpressionL="${pd:空天姬天气.joinvalues}" ExpressionR="${f:replace('、','|'):${空天姬天气}}" ConditionType="RegexMatch" />  
+    {  
+        空天姬天气 = 天气.Replace("、", "|"); // <Action OrderNumber="23" VariableOp="SetString" VariableName="空天姬天气" VariableExpression="${f:replace('、','|'):${空天姬天气}}" />  
+    }  
+  
+    // Action 24: 设置最小ET  
+    // 小于 2400 且最小ET参数不为空时  
+    // 调用NextETms会得到毫秒，表示距离提供的ET还有多少毫秒  
+    // 对ET窗口期和天气窗口期的判断实现也可以使用别的方法  
+    if (空天姬最小ET <= 2400 && 空天姬最小ET.ToString() != "") // <ConditionSingle ExpressionL="${空天姬最小ET}" ExpressionR="2400" ConditionType="NumericLessEqual" /><ConditionSingle ExpressionL="${空天姬最小ET}" ConditionType="StringNotEqualCase" />  
+    {  
+        空天姬最小ET = NextETms(FormatDouble(空天姬最小ET, "00:00")); // <Action OrderNumber="24" VariableOp="SetNumeric" VariableName="空天姬最小ET" VariableExpression="nextETms(${func:format(System.Double,'00:00'):${numeric:(${空天姬最小ET})}})" />  
+    }  
+  
+    // Action 25: 设置最大ET  
+    if (空天姬最大ET <= 2400 && 空天姬最大ET.ToString() != "") // <ConditionSingle ExpressionL="${空天姬最大ET}" ExpressionR="2400" ConditionType="NumericLessEqual" /><ConditionSingle ExpressionL="${空天姬最大ET}" ConditionType="StringNotEqualCase" />  
+    {  
+        空天姬最大ET = NextETms(FormatDouble(空天姬最大ET, "00:00")); // <Action OrderNumber="25" VariableOp="SetNumeric" VariableName="空天姬最大ET" VariableExpression="nextETms(${func:format(System.Double,'00:00'):${numeric:(${空天姬最大ET})}})" />  
+    }  
+  
+    // Action 26: 重置最小ET  
+    // 如果距离最小ET的时间比最大ET还大，或者捕获组最小ET为空，则视为已经进入ET窗口期  
+    if (  
+        (空天姬最小ET >= 空天姬最大ET && 空天姬最小ET.ToString() != "") || // <ConditionGroup><ConditionSingle ExpressionL="${v:空天姬最小ET}" ExpressionR="${v:空天姬最大ET}" ConditionType="NumericGreaterEqual" /><ConditionSingle ExpressionL="${空天姬最小ET}" ConditionType="StringNotEqualCase" /></ConditionGroup>  
+        空天姬最小ET.ToString() == "" // <ConditionSingle ExpressionL="${空天姬最小ET}" ExpressionR="" ConditionType="StringEqualCase" />  
+    )  
+    {  
+        空天姬最小ET = 0; // <Action OrderNumber="26" VariableOp="SetString" VariableName="空天姬最小ET" VariableExpression="0" />  
+    }  
+  
+    // Action 27: 设置拍占位，拍占位标记是用来提供钓法阶段1时的额外目标竿的，也在提钩判断时用到  
+    if (拍目标.Contains("拍") || 拍目标.Contains("占位")) // <ConditionSingle ExpressionL="${f:contain(拍):${空天姬拍目标}}" ExpressionR="1" /><ConditionSingle ExpressionL="${f:contain(占位):${空天姬拍目标}}" ExpressionR="1" />  
+    {  
+        空天姬拍占位 = "1"; // <Action OrderNumber="27" VariableOp="SetString" VariableName="空天姬拍占位" VariableExpression="1" />  
+    }  
+  
+    // Action 28: 调用MissFisherHandle  
+    Handle(  
+        空天姬目标, 空天姬拍最小区间非撒饵, 空天姬拍最小区间, 空天姬拍最大区间非撒饵, 空天姬拍最大区间,  
+        空天姬大鱼最小区间非撒饵1, 空天姬大鱼最小区间1, 空天姬大鱼最大区间非撒饵1, 空天姬大鱼最大区间1,  
+        空天姬大鱼最小区间非撒饵2, 空天姬大鱼最小区间2, 空天姬大鱼最大区间非撒饵2, 空天姬大鱼最大区间2,  
+        空天姬大鱼最小区间非撒饵3, 空天姬大鱼最小区间3, 空天姬大鱼最大区间非撒饵3, 空天姬大鱼最大区间3,  
+        空天姬大鱼最小区间非撒饵4, 空天姬大鱼最小区间4, 空天姬大鱼最大区间非撒饵4, 空天姬大鱼最大区间4,  
+        空天姬拍竿型, 空天姬大鱼额外竿型1, 空天姬大鱼竿型1, 空天姬大鱼额外竿型2, 空天姬大鱼竿型2,  
+        空天姬大鱼额外竿型3, 空天姬大鱼竿型3, 空天姬大鱼额外竿型4, 空天姬大鱼竿型4,  
+        空天姬大鱼技巧提钩1, 空天姬大鱼技巧提钩2, 空天姬大鱼技巧提钩3, 空天姬大鱼技巧提钩4, 空天姬大鱼技巧提钩5,  
+        空天姬专一多提, 空天姬拍目标, 空天姬大鱼目标1, 空天姬大鱼目标2, 空天姬大鱼目标3, 空天姬专一目标,  
+        空天姬大鱼鱼篓1, 空天姬大鱼鱼篓2, 空天姬大鱼鱼篓3, 空天姬目标计数1, 计数目标1, 空天姬目标计数2, 计数目标2, 空天姬目标计数3, 计数目标3  
+    ); // <Action OrderNumber="28" NamedCallbackName="MissFisherHandle" NamedCallbackParam="..." />  
+  
+    // Action 29: 构建计数名列表  
+    var lang = 空天姬配置["界面语言"] ?? 2;  
+    var offset = ((lang - 1) * 单语言空间);  
+    空天姬计数名 = new List<string>  
+    {  
+        GetFishName(目标表[2][3], lang, offset),  
+        GetFishName(目标表[2][2], lang, offset),  
+        GetFishName(目标表[2][1], lang, offset)  
+    }; // <Action OrderNumber="29" ListVariableOp="Build" ListVariableTarget="空天姬计数名" ListVariableExpression="..." />  
+  
+    // Action 30: 设置最小竿时  
+    空天姬最小竿时 = 空天姬撒饵 ? 空天姬大鱼最小区间[以小钓大阶段] : 空天姬大鱼最小区间非撒饵[以小钓大阶段]; // <Action OrderNumber="30" VariableOp="SetNumeric" VariableName="空天姬最小竿时" VariableExpression="${v:空天姬大鱼最小区间${if: ${v:空天姬撒饵} ? : 非撒饵 }${v:空天姬以小钓大阶段}}" />  
+  
+    // Action 31: 设置最大竿时  
+    空天姬最大竿时 = 空天姬撒饵 ? 空天姬大鱼最大区间[以小钓大阶段] : 空天姬大鱼最大区间非撒饵[以小钓大阶段]; // <Action OrderNumber="31" VariableOp="SetNumeric" VariableName="空天姬最大竿时" VariableExpression="${v:空天姬大鱼最大区间${if: ${v:空天姬撒饵} ? : 非撒饵 }${v:空天姬以小钓大阶段}}" />  
+  
+    // Action 32: 设置鱼篓1  
+    if (大鱼鱼篓1 != "") // <ConditionSingle ExpressionL="${空天姬大鱼鱼篓1}" ConditionType="StringNotEqualCase" />  
+    {  
+        空天姬大鱼鱼篓1 = "1"; // <Action OrderNumber="32" VariableOp="SetString" VariableName="空天姬大鱼鱼篓1" VariableExpression="1" />  
+    }  
+  
+    // Action 33: 设置手法鱼篓  
+    if (  
+        Math.Max(大鱼鱼篓1.ToInt() * 1, 大鱼鱼篓2.ToInt() * 1, 大鱼鱼篓3.ToInt() * 2, 大鱼鱼篓4.ToInt() * 3) ==  
+        Math.Max(大鱼竿型1.ToInt() * 1, 大鱼竿型2.ToInt() * 2, 大鱼竿型3.ToInt() * 3, 大鱼竿型4.ToInt() * 4) && // <ConditionSingle ExpressionL="max(...)" ExpressionR="1" />  
+        玩家等级 >= 91 // <ConditionSingle ExpressionL="${_me.level}" ExpressionR="91" ConditionType="NumericGreaterEqual" />  
+    )  
+    {  
+        空天姬手法鱼篓 = "1"; // <Action OrderNumber="33" VariableOp="SetString" VariableName="空天姬手法鱼篓" VariableExpression="1" />  
+    }  
+  
+    // Action 34: 获取当前天气  
+    KTJGetCurrentWeather(1); // <Action OrderNumber="34" NamedCallbackName="KTJGetCurrentWeather" NamedCallbackParam="1" />  
+  
+    // Action 35: 设置手法鱼眼  
+    if (  
+        目标.Contains("鱼眼") && // <ConditionSingle ExpressionL="${f:contain(鱼眼):${空天姬目标}}" ExpressionR="1" />  
+        ( // <ConditionGroup Grouping="Or">  
+            (空天姬最小ET != 0 && 最大ET()) || // <ConditionGroup><ConditionSingle ExpressionL="${v:空天姬最小ET}" ExpressionR="0" ConditionType="NumericNotEqual" /><ConditionSingle ExpressionL="${ev:空天姬最大ET}" ExpressionR="1" /></ConditionGroup>  
+            !最大ET() // <ConditionSingle ExpressionL="${ev:空天姬最大ET}" ExpressionR="0" />  
+        ) && // </ConditionGroup>  
+        (!天气() || Regex.IsMatch(空天姬天气[空天姬天气ID], 空天姬天气)) // <ConditionGroup><ConditionSingle ExpressionL="${ev:空天姬天气}" ExpressionR="0" /><ConditionSingle ExpressionL="${f:match(${pd:空天姬天气[${v:空天姬天气ID}]}):${v:空天姬天气}}" ExpressionR="1" /></ConditionGroup>  
+    )  
+    {  
+        空天姬手法鱼眼 = "1"; // <Action OrderNumber="35" VariableOp="SetString" VariableName="空天姬手法鱼眼" VariableExpression="1" />  
+    }  
+  
+    // Action 36: 记录鱼眼等待  
+    if (  
+        控制海钓模式 != "1" && // <ConditionSingle ExpressionL="${v:空天姬控制海钓模式}" ExpressionR="1" ConditionType="StringNotEqualCase" />  
+        最大ET() && // <ConditionSingle ExpressionL="${ev:空天姬最大ET}" ExpressionR="1" />  
+        手法鱼眼() // <ConditionSingle ExpressionL="${ev:空天姬手法鱼眼}" ExpressionR="1" />  
+    )  
+    {  
+        Log($"空天姬鱼眼等待ET{空天姬最小ET}", true); // <Action OrderNumber="36" LogMessageText="空天姬鱼眼等待ET${n:(${v:空天姬最小ET})}" LogProcess="True" />  
+    }  
+  
+    // Action 37: 重置最小ET  
+    if (手法鱼眼()) // <ConditionSingle ExpressionL="${ev:空天姬手法鱼眼}" ExpressionR="1" />  
+    {  
+        空天姬最小ET = 0; // <Action OrderNumber="37" VariableOp="SetString" VariableName="空天姬最小ET" VariableExpression="0" />  
+    }  
+  
+    // Action 38: 设置手法多提  
+    if (  
+        Regex.IsMatch($"{大鱼技巧提钩1}{大鱼技巧提钩2}{大鱼技巧提钩3}{大鱼技巧提钩4}{大鱼技巧提钩5}{专一多提}", "[34]") && // <ConditionSingle ExpressionL="${f:match(...):[34]}" ExpressionR="1" />  
+        (目标.Contains("多提") || 目标.Contains("多提优先")) // <ConditionGroup><ConditionSingle ExpressionL="${f:contain(多提):${空天姬目标}}" ExpressionR="1" /><ConditionSingle ExpressionL="${f:contain(多提优先):${空天姬目标}}" ExpressionR="1" /></ConditionGroup>  
+    )  
+    {  
+        空天姬手法多提 = $"{大鱼技巧提钩1}{大鱼技巧提钩2}{大鱼技巧提钩3}{大鱼技巧提钩4}{大鱼技巧提钩5}{专一多提}".Contains("3") ? "3" : "4"; // <Action OrderNumber="38" VariableOp="SetString" VariableName="空天姬手法多提" VariableExpression="${if: ${f:contain(3):...} ? 3 : 4 }" />  
+    }  
+  
+    // Action 39: 设置预设备注  
+    if (原参数.Contains("//") || 原参数.Contains("\\")) // <ConditionSingle ExpressionL="${f:contain('//'):${空天姬原参数}}${f:contain('\\'):${空天姬原参数}}" ExpressionR="0" ConditionType="StringNotEqualCase" />  
+    {  
+        空天姬预设备注 = Regex.Match(原参数, "(?://|\\\\)(.+)").Groups[1].Value; // <Action OrderNumber="39" VariableOp="SetString" VariableName="空天姬预设备注" VariableExpression="${f:capture(${空天姬原参数},1):(?://|\\\\)(.+)}" />  
+    }  
+  
+    // Action 40: 调用MissFisherReport  
+    if (!鱼识模式() && !鱼眼模式() && !拍水模式()) // <ConditionSingle ExpressionL="${ev:空天姬鱼识模式}" ExpressionR="0" /><ConditionSingle ExpressionL="${ev:空天姬鱼眼模式}" ExpressionR="0" /><ConditionSingle ExpressionL="${ev:空天姬拍水模式}" ExpressionR="0" />  
+    {  
+        MissFisherReport(空天姬最大ET, 空天姬最小ET, 计数目标1, 版本, 快照, 触发路径.Replace(",", "\\")); // <Action OrderNumber="40" NamedCallbackName="MissFisherReport" NamedCallbackParam="..." />  
+    }  
+  
+    // Action 41: 设置愚人节文本  
+    if (  
+        !鱼识模式() && // <ConditionSingle ExpressionL="${ev:空天姬鱼识模式}" ExpressionR="0" />  
+        控制海钓模式 != "1" && // <ConditionSingle ExpressionL="${ev:空天姬控制海钓模式}" ExpressionR="1" ConditionType="NumericNotEqual" />  
+        !鱼眼模式() && // <ConditionSingle ExpressionL="${ev:空天姬鱼眼模式}" ExpressionR="0" />  
+        !拍水模式() && // <ConditionSingle ExpressionL="${ev:空天姬拍水模式}" ExpressionR="0" />  
+        空岛模式 != "1" // <ConditionSingle ExpressionL="${ev:空天姬空岛模式}" ExpressionR="1" ConditionType="NumericNotEqual" />  
+    )  
+    {  
+        空天姬控制愚人节文本类型 = DateTime.Now.ToString("MMdd") == "0401" ? "鸣潮" : "程序"; // <Action OrderNumber="41" VariableOp="SetString" VariableName="空天姬控制愚人节文本类型" VariableExpression="${if:${f:localtime(MMdd):${_systemtime}} == 0401?鸣潮:程序}" />  
+    }  
+  
+    // Action 42: 显示横幅提示  
+    if (  
+        !鱼识模式() && // <ConditionSingle ExpressionL="${ev:空天姬鱼识模式}" ExpressionR="0" />  
+        控制海钓模式 != "1" && // <ConditionSingle ExpressionL="${ev:空天姬控制海钓模式}" ExpressionR="1" ConditionType="NumericNotEqual" />  
+        !鱼眼模式() && // <ConditionSingle ExpressionL="${ev:空天姬鱼眼模式}" ExpressionR="0" />  
+        !拍水模式() && // <ConditionSingle ExpressionL="${ev:空天姬拍水模式}" ExpressionR="0" />  
+        空岛模式 != "1" // <ConditionSingle ExpressionL="${ev:空天姬空岛模式}" ExpressionR="1" ConditionType="NumericNotEqual" />  
+    )  
+    {  
+        Hint(3, KTJGetTranslationByIndex($"横幅{空天姬控制愚人节文本类型}启动", 空天姬配置["界面语言"].ToInt())); // <Action OrderNumber="42" NamedCallbackName="hint" NamedCallbackParam="3\n${storage:KTJGetTranslationByIndex(...)}" />  
+    }  
+  
+    // Action 43: 播放语音  
+    if (  
+        !鱼识模式() && // <ConditionSingle ExpressionL="${ev:空天姬鱼识模式}" ExpressionR="0" />  
+        控制海钓模式 != "1" && // <ConditionSingle ExpressionL="${ev:空天姬控制海钓模式}" ExpressionR="1" ConditionType="NumericNotEqual" />  
+        空天姬阶段模式 != 1 && // <ConditionSingle ExpressionL="${v:空天姬阶段模式}" ExpressionR="1" ConditionType="NumericNotEqual" />  
+        !鱼眼模式() && // <ConditionSingle ExpressionL="${ev:空天姬鱼眼模式}" ExpressionR="0" />  
+        !拍水模式() && // <ConditionSingle ExpressionL="${ev:空天姬拍水模式}" ExpressionR="0" />  
+        空岛模式 != "1" // <ConditionSingle ExpressionL="${ev:空天姬空岛模式}" ExpressionR="1" ConditionType="NumericNotEqual" />  
+    )  
+    {  
+        UseTTS(KTJGetTranslationByIndex($"语音{空天姬控制愚人节文本类型}启动", 空天姬配置["界面语言"].ToInt()), 3); // <Action OrderNumber="43" UseTTSTextExpression="..." UseTTSRateExpression="3" />  
+    }  
+  
+    // Action 44: 设置模式所需采集力  
+    空天姬模式所需采集力 = 空天姬参数 == 1  
+        ? (手法收藏品() ? (控制海钓模式() ? 200 : 400) : 0)  
+        : (空天姬参数 == 2 ? (控制海钓模式() ? 200 : 400) : 560); // <Action OrderNumber="44" VariableOp="SetNumeric" VariableName="空天姬模式所需采集力" VariableExpression="..." />  
+  
+    // Action 45: 设置额外所需采集力  
+    空天姬额外所需采集力 = 空天姬模式所需采集力 +  
+        (拍目标() ? 200 : 0) +  
+        (专一目标() ? 350 : 0) +  
+        ((手法重随() || 手法鱼影()) ? 60 : 0) +  
+        (手法鱼篓() ? 100 : 0) +  
+        (手法多提() ? (空天姬手法多提 == "3" ? 684 : 384) : 0); // <Action OrderNumber="45" VariableOp="SetNumeric" VariableName="空天姬额外所需采集力" VariableExpression="..." />  
+  
+    // Action 46: 设置额外所需采集力低优先  
+    空天姬额外所需采集力低优先 = (拍目标() ? 200 : 0) +  
+        ((手法重随() || 手法鱼影()) ? 60 : 0) +  
+        (手法鱼篓() ? 100 : 0); // <Action OrderNumber="46" VariableOp="SetNumeric" VariableName="空天姬额外所需采集力低优先" VariableExpression="..." />  
+  
+    // Action 47: 激活文件夹  
+    ActivateFolder("77e764c5-2e86-408a-a888-b23d6a594ddc"); // <Action OrderNumber="47" FolderId="77e764c5-2e86-408a-a888-b23d6a594ddc" />  
+  
+    // Action 48: 启用拍水触发器  
+    Log("拍水启动", true); // <Action OrderNumber="48" LogMessageText="拍水启动" LogProcess="True" />  
+    EnableTrigger("4868a45b-10b5-4f54-8b4a-38186ad0036f", "regexp"); // <Action OrderNumber="48" TriggerOp="EnableTrigger" TriggerId="4868a45b-10b5-4f54-8b4a-38186ad0036f" />  
+  
+    // Action 49: 启用拍水触发器  
+    Log("拍水启动", true); // <Action OrderNumber="49" LogMessageText="拍水启动" LogProcess="True" />  
+    EnableTrigger("218d9dd4-b1cc-41cb-a8fd-c51ff428750e", "regexp"); // <Action OrderNumber="49" TriggerOp="EnableTrigger" TriggerId="218d9dd4-b1cc-41cb-a8fd-c51ff428750e" />  
+  
+    // Action 50: 禁用拍水触发器  
+    Log("拍水启动", true); // <Action OrderNumber="50" LogMessageText="拍水启动" LogProcess="True" />  
+    DisableTrigger("3f08c429-1513-4a70-891d-ef037c7fab19", "regexp"); // <Action OrderNumber="50" TriggerOp="DisableTrigger" TriggerId="3f08c429-1513-4a70-891d-ef037c7fab19" />  
+  
+    // Action 51: 设置大鱼计数参数 (禁用)  
+    // Skipped due to Enabled="False" // <Action OrderNumber="51" Enabled="False" />  
+  
+    // Action 52: 初始化计数模式  
+    空天姬计数模式 = ""; // <Action OrderNumber="52" VariableName="空天姬计数模式" />  
+  
+    // Action 53: 设置计数模式1  
+    if (  
+        计数目标1 != "" && // <ConditionSingle ExpressionL="${空天姬计数目标1}" ConditionType="StringNotEqualCase" />  
+        空天姬鱼识模式 != 1 && // <ConditionSingle ExpressionL="${v:空天姬鱼识模式}" ExpressionR="1" ConditionType="NumericNotEqual" />  
+        !鱼识参数() && // <ConditionSingle ExpressionL="${ev:空天姬鱼识参数}" ExpressionR="0" />  
+        !阶段参数() // <ConditionSingle ExpressionL="${ev:空天姬阶段参数}" ExpressionR="0" />  
+    )  
+    {  
+        空天姬计数模式 = "1"; // <Action OrderNumber="53" VariableOp="SetString" VariableName="空天姬计数模式" VariableExpression="1" />  
+    }  
+  
+    // Action 54: 设置计数模式2  
+    if (  
+        计数目标1 != "" && // <ConditionSingle ExpressionL="${空天姬计数目标1}" ConditionType="StringNotEqualCase" />  
+        !鱼识模式() && // <ConditionSingle ExpressionL="${ev:空天姬鱼识模式}" ExpressionR="1" ConditionType="StringNotEqualCase" />  
+        ( // <ConditionGroup Grouping="Or">  
+            天气() != "0" || // <ConditionSingle ExpressionL="${ev:空天姬天气}" ExpressionR="0" ConditionType="NumericNotEqual" />  
+            (空天姬最小ET.ToString() != "0" && 最大ET() != "0") // <ConditionGroup><ConditionSingle ExpressionL="${v:空天姬最小ET}" ExpressionR="0" ConditionType="StringNotEqualCase" /><ConditionSingle ExpressionL="${ev:空天姬最大ET}" ExpressionR="0" ConditionType="NumericNotEqual" /></ConditionGroup>  
+        ) && // </ConditionGroup>  
+        鱼识参数() && // <ConditionSingle ExpressionL="${ev:空天姬鱼识参数}" ExpressionR="1" />  
+        !阶段参数() // <ConditionSingle ExpressionL="${ev:空天姬阶段参数}" ExpressionR="0" />  
+    )  
+    {  
+        空天姬计数模式 = "2"; // <Action OrderNumber="54" VariableOp="SetString" VariableName="空天姬计数模式" VariableExpression="2" />  
+    }  
+  
+    // Action 55: 设置计数模式1  
+    if (计数目标1 != "" && 阶段参数()) // <ConditionSingle ExpressionL="${空天姬计数目标1}" ConditionType="StringNotEqualCase" /><ConditionSingle ExpressionL="${ev:空天姬阶段参数}" ExpressionR="1" />  
+    {  
+        空天姬计数模式 = "1"; // <Action OrderNumber="55" VariableOp="SetString" VariableName="空天姬计数模式" VariableExpression="1" />  
+    }  
+  
+    // Action 56: 激活文件夹  
+    if (  
+        ( // <ConditionGroup Grouping="Or">  
+            (!最大ET() && !天气()) || // <ConditionGroup><ConditionSingle ExpressionL="${ev:空天姬最大ET}" ExpressionR="0" /><ConditionSingle ExpressionL="${ev:空天姬天气}" ExpressionR="0" /></ConditionGroup>  
+            (空天姬最小ET.ToString() == "0" && 最大ET() != "0" && !天气()) || // <ConditionGroup><ConditionSingle ExpressionL="${v:空天姬最小ET}" ExpressionR="0" /><ConditionSingle ExpressionL="${ev:空天姬最大ET}" ExpressionR="0" ConditionType="NumericNotEqual" /><ConditionSingle ExpressionL="${ev:空天姬天气}" ExpressionR="0" /></ConditionGroup>  
+            空天姬计数模式 == "2" // <ConditionSingle ExpressionL="${v:空天姬计数模式}" ExpressionR="2" ConditionType="StringEqualCase" />  
+        ) // </ConditionGroup>  
+    )  
+    {  
+        ActivateFolder("ce3bfe6d-61e7-4804-9b54-aa2a84b8b6c0"); // <Action OrderNumber="56" FolderId="ce3bfe6d-61e7-4804-9b54-aa2a84b8b6c0" />  
+    }  
+  
+    // Action 57: 启用拍水触发器  
+    if (  
+        空天姬计数模式 != 0 && // <ConditionSingle ExpressionL="${v:空天姬计数模式}" ExpressionR="0" ConditionType="NumericNotEqual" />  
+        (控制海钓模式 != "1" || 控制海钓标识 == "2") // <ConditionGroup><ConditionSingle ExpressionL="${v:空天姬控制海钓模式}" ExpressionR="1" ConditionType="NumericNotEqual" /><ConditionSingle ExpressionL="${v:空天姬控制海钓标识}" ExpressionR="2" ConditionType="StringEqualCase" /></ConditionGroup>  
+    )  
+    {  
+        Log("拍水启动", true); // <Action OrderNumber="57" LogMessageText="拍水启动" LogProcess="True" />  
+        EnableTrigger("3f08c429-1513-4a70-891d-ef037c7fab19", "regexp"); // <Action OrderNumber="57" TriggerOp="EnableTrigger" TriggerId="3f08c429-1513-4a70-891d-ef037c7fab19" />  
+    }  
+  
+    // Action 58: 启用鱼计触发器  
+    if (Regex.IsMatch(空天姬目标, "鱼计")) // <ConditionSingle ExpressionL="${空天姬目标}" ExpressionR="鱼计" ConditionType="RegexMatch" />  
+    {  
+        Log("拍水启动", true); // <Action OrderNumber="58" LogMessageText="拍水启动" LogProcess="True" />  
+        EnableTrigger("7b748038-76cb-4b9e-8d99-5fa8a724f3d8", "regexp"); // <Action OrderNumber="58" TriggerOp="EnableTrigger" TriggerId="7b748038-76cb-4b9e-8d99-5fa8a724f3d8" />  
+    }  
+  
+    // Action 59: 发送计数模式消息  
+    if (计数模式()) // <ConditionSingle ExpressionL="${ev:空天姬计数模式}" ExpressionR="1" />  
+    {  
+        Command($"/e {KTJGetTranslationByIndex("消息计数模式", 空天姬配置["界面语言"].ToInt())}"); // <Action OrderNumber="59" NamedCallbackName="command" NamedCallbackParam="/e ${storage:KTJGetTranslationByIndex(...)}" />  
+    }  
+  
+    // Action 60: 设置饵鱼模式  
+    if (  
+        控制海钓模式 != "1" && // <ConditionSingle ExpressionL="${v:空天姬控制海钓模式}" ExpressionR="1" ConditionType="NumericNotEqual" />  
+        大鱼竿型2() && // <ConditionSingle ExpressionL="${ev:空天姬大鱼竿型2}" ExpressionR="1" />  
+        ( // <ConditionGroup Grouping="Or">  
+            (最大ET() && 空天姬最小ET.ToString() != "0") || // <ConditionGroup><ConditionSingle ExpressionL="${ev:空天姬最大ET}" ExpressionR="1" /><ConditionSingle ExpressionL="${v:空天姬最小ET}" ExpressionR="0" ConditionType="StringNotEqualCase" /></ConditionGroup>  
+            天气() == "1" // <ConditionSingle ExpressionL="${ev:空天姬天气}" ExpressionR="1" />  
+        ) && // </ConditionGroup>  
+        ( // <ConditionGroup Grouping="Or">  
+            控制以小钓大机会 != 1 || // <ConditionSingle ExpressionL="${v:空天姬控制以小钓大机会}" ExpressionR="1" ConditionType="NumericNotEqual" />  
+            (鱼篓高度 < 3 && 玩家等级 > 90) // <ConditionGroup><ConditionSingle ExpressionL="${t:空天姬鱼篓.h}" ExpressionR="3" ConditionType="NumericLess" /><ConditionSingle ExpressionL="${_me.level}" ExpressionR="90" ConditionType="NumericGreater" /></ConditionGroup>  
+        ) && // </ConditionGroup>  
+        空天姬计数模式 != 2 // <ConditionSingle ExpressionL="${v:空天姬计数模式}" ExpressionR="2" ConditionType="NumericNotEqual" />  
+    )  
+    {  
+        空天姬饵鱼模式 = "1"; // <Action OrderNumber="60" VariableOp="SetString" VariableName="空天姬饵鱼模式" VariableExpression="1" />  
+    }  
+  
+    // Action 61: 启用拍水触发器  
+    if (  
+        空天姬最大ET.ToString() != "" && // <ConditionSingle ExpressionL="${空天姬最大ET}" ConditionType="StringNotEqualCase" />  
+        空天姬拍目标 != "" && // <ConditionSingle ExpressionL="${空天姬拍目标}" ConditionType="StringNotEqualCase" />  
+        空天姬最小ET.ToString() != "0" && // <ConditionSingle ExpressionL="${v:空天姬最小ET}" ExpressionR="0" ConditionType="StringNotEqualCase" />  
+        控制海钓模式 != "1" && // <ConditionSingle ExpressionL="${v:空天姬控制海钓模式}" ExpressionR="1" ConditionType="NumericNotEqual" />  
+        空天姬饵鱼模式 == "" && // <ConditionSingle ExpressionL="${v:空天姬饵鱼模式}" ExpressionR="" ConditionType="StringEqualCase" />  
+        空天姬计数模式 != 2 && // <ConditionSingle ExpressionL="${v:空天姬计数模式}" ExpressionR="2" ConditionType="NumericNotEqual" />  
+        (空天姬拍水 != 1 || 空天姬控制鱼计 < 9) && // <ConditionGroup><ConditionSingle ExpressionL="${v:空天姬拍水}" ExpressionR="1" ConditionType="NumericNotEqual" /><ConditionSingle ExpressionL="${v:空天姬控制鱼计}" ExpressionR="9" ConditionType="NumericLess" /></ConditionGroup>  
+        !大鱼竿型2() // <ConditionSingle ExpressionL="${ev:空天姬大鱼竿型2}" ExpressionR="0" ConditionType="StringEqualNocase" />  
+    )  
+    {  
+        Log("拍水启动", true); // <Action OrderNumber="61" LogMessageText="拍水启动" LogProcess="True" />  
+        EnableTrigger("c186fea6-ffb9-46a6-9028-df73b7f53164", "regexp"); // <Action OrderNumber="61" TriggerOp="EnableTrigger" TriggerId="c186fea6-ffb9-46a6-9028-df73b7f53164" />  
+    }  
+  
+    // Action 62: 启用饵鱼触发器  
+    if (  
+        控制海钓模式 != "1" && // <ConditionSingle ExpressionL="${v:空天姬控制海钓模式}" ExpressionR="1" ConditionType="NumericNotEqual" />  
+        饵鱼模式() && // <ConditionSingle ExpressionL="${ev:空天姬饵鱼模式}" ExpressionR="1" />  
+        空天姬计数模式 != 2 && // <ConditionSingle ExpressionL="${v:空天姬计数模式}" ExpressionR="2" ConditionType="NumericNotEqual" />  
+        ( // <ConditionGroup Grouping="Or">  
+            (最大ET() && 空天姬最小ET.ToString() != "0") || // <ConditionGroup><ConditionSingle ExpressionL="${ev:空天姬最大ET}" ExpressionR="1" /><ConditionSingle ExpressionL="${v:空天姬最小ET}" ExpressionR="0" ConditionType="StringNotEqualCase" /></ConditionGroup>  
+            天气() == "1" // <ConditionSingle ExpressionL="${ev:空天姬天气}" ExpressionR="1" />  
+        ) && // </ConditionGroup>  
+        ( // <ConditionGroup Grouping="Or">  
+            控制以小钓大机会 != 1 || // <ConditionSingle ExpressionL="${v:空天姬控制以小钓大机会}" ExpressionR="1" ConditionType="NumericNotEqual" />  
+            (鱼篓高度 < 3 && 玩家等级 > 90) // <ConditionGroup><ConditionSingle ExpressionL="${t:空天姬鱼篓.h}" ExpressionR="3" ConditionType="NumericLess" /><ConditionSingle ExpressionL="${_me.level}" ExpressionR="90" ConditionType="NumericGreater" /></ConditionGroup>  
+        ) // </ConditionGroup>  
+    )  
+    {  
+        Log("拍水启动", true); // <Action OrderNumber="62" LogMessageText="拍水启动" LogProcess="True" />  
+        EnableTrigger("8ccf019a-0d98-4282-8365-fbc7b94a24ab", "regexp"); // <Action OrderNumber="62" TriggerOp="EnableTrigger" TriggerId="8ccf019a-0d98-4282-8365-fbc7b94a24ab" />  
+    }  
+  
+    // Action 63: 启用触发器  
+    if (空天姬目标 != "" && 控制海钓模式 != "1") // <ConditionSingle ExpressionL="${空天姬目标}" ConditionType="StringNotEqualCase" /><ConditionSingle ExpressionL="${v:空天姬控制海钓模式}" ExpressionR="1" ConditionType="NumericNotEqual" />  
+    {  
+        EnableTrigger("09e3c59a-caaf-4388-929b-8af661e09a9c"); // <Action OrderNumber="63" TriggerOp="EnableTrigger" TriggerId="09e3c59a-caaf-4388-929b-8af661e09a9c" />  
+    }  
+  
+    // Action 64: 禁用文件夹并启用触发器  
+    DisableFolder("f6b33082-96a1-48f6-97d2-e97d52059c68"); // <Action OrderNumber="64" FolderOp="DisableFolder" TriggerOp="EnableTrigger" />  
+  
+    // Action 65: 激活文件夹  
+    if (!控制海钓模式() && 手法鱼眼() && !天气()) // <ConditionSingle ExpressionL="${ev:空天姬控制海钓模式}" ExpressionR="0" /><ConditionSingle ExpressionL="${ev:空天姬手法鱼眼}" ExpressionR="1" /><ConditionSingle ExpressionL="${ev:空天姬天气}" ExpressionR="0" />  
+    {  
+        ActivateFolder("f6b33082-96a1-48f6-97d2-e97d52059c68"); // <Action OrderNumber="65" FolderId="f6b33082-96a1-48f6-97d2-e97d52059c68" TriggerOp="EnableTrigger" />  
+    }  
+  
+    // Action 66: 禁用触发器  
+    DisableTrigger("4559cac8-4dff-41fb-9cf0-b0b1005a63f3"); // <Action OrderNumber="66" TriggerOp="DisableTrigger" TriggerId="4559cac8-4dff-41fb-9cf0-b0b1005a63f3" />  
+  
+    // Action 67: 禁用触发器  
+    DisableTrigger("a718b032-bfe9-4a70-a421-237f70f346b1"); // <Action OrderNumber="67" TriggerOp="DisableTrigger" TriggerId="a718b032-bfe9-4a70-a421-237f70f346b1" />  
+  
+    // Action 68: 启用触发器  
+    if (  
+        控制海钓模式 != "1" && // <ConditionSingle ExpressionL="${v:空天姬控制海钓模式}" ExpressionR="1" ConditionType="NumericNotEqual" />  
+        ( // <ConditionGroup Grouping="Or">  
+            (!最大ET() && !天气()) || // <ConditionGroup><ConditionSingle ExpressionL="${ev:空天姬最大ET}" ExpressionR="0" /><ConditionSingle ExpressionL="${ev:空天姬天气}" ExpressionR="0" /></ConditionGroup>  
+            (空天姬最小ET.ToString() == "0" && 最大ET() != "0" && !天气()) || // <ConditionGroup><ConditionSingle ExpressionL="${v:空天姬最小ET}" ExpressionR="0" /><ConditionSingle ExpressionL="${ev:空天姬最大ET}" ExpressionR="0" ConditionType="NumericNotEqual" /><ConditionSingle ExpressionL="${ev:空天姬天气}" ExpressionR="0" /></ConditionGroup>  
+            空天姬计数模式 == "2" // <ConditionSingle ExpressionL="${v:空天姬计数模式}" ExpressionR="2" ConditionType="StringEqualCase" />  
+        ) // </ConditionGroup>  
+    )  
+    {  
+        EnableTrigger("4559cac8-4dff-41fb-9cf0-b0b1005a63f3"); // <Action OrderNumber="68" TriggerOp="EnableTrigger" TriggerId="4559cac8-4dff-41fb-9cf0-b0b1005a63f3" />  
+    }  
+  
+    // Action 69: 启用触发器  
+    if (控制海钓模式 == "1") // <ConditionSingle ExpressionL="${v:空天姬控制海钓模式}" ExpressionR="1" ConditionType="StringEqualCase" />  
+    {  
+        EnableTrigger("a718b032-bfe9-4a70-a421-237f70f346b1"); // <Action OrderNumber="69" TriggerOp="EnableTrigger" TriggerId="a718b032-bfe9-4a70-a421-237f70f346b1" />  
+    }  
+  
+    // Action 70: 启用触发器  
+    if (  
+        (!最大ET() && !天气()) || // <ConditionGroup><ConditionSingle ExpressionL="${ev:空天姬最大ET}" ExpressionR="0" /><ConditionSingle ExpressionL="${ev:空天姬天气}" ExpressionR="0" /></ConditionGroup>  
+        (空天姬最小ET.ToString() == "0" && 最大ET() != "0" && !天气()) || // <ConditionGroup><ConditionSingle ExpressionL="${v:空天姬最小ET}" ExpressionR="0" /><ConditionSingle ExpressionL="${ev:空天姬最大ET}" ExpressionR="0" ConditionType="NumericNotEqual" /><ConditionSingle ExpressionL="${ev:空天姬天气}" ExpressionR="0" /></ConditionGroup>  
+        空天姬计数模式 == "2" // <ConditionSingle ExpressionL="${v:空天姬计数模式}" ExpressionR="2" ConditionType="StringEqualCase" />  
+    )  
+    {  
+        EnableTrigger("550c0c65-1fd1-4b25-8bc8-cbc0fb4d0497"); // <Action OrderNumber="70" TriggerOp="EnableTrigger" TriggerId="550c0c65-1fd1-4b25-8bc8-cbc0fb4d0497" />  
+    }  
+  
+    // Action 71: 禁用触发器  
+    DisableTrigger("ba21f505-c809-4ef8-bf12-b825735b61e3", "regexp,conditions"); // <Action OrderNumber="71" TriggerOp="DisableTrigger" TriggerId="ba21f505-c809-4ef8-bf12-b825735b61e3" />  
+  
+    // Action 72: 启用触发器  
+    if (手法收藏品() && !手法不收集()) // <ConditionSingle ExpressionL="${ev:空天姬手法收藏品}" ExpressionR="1" /><ConditionSingle ExpressionL="${ev:空天姬手法不收集}" ExpressionR="0" />  
+    {  
+        EnableTrigger("ba21f505-c809-4ef8-bf12-b825735b61e3", "regexp,conditions"); // <Action OrderNumber="72" TriggerOp="EnableTrigger" TriggerId="ba21f505-c809-4ef8-bf12-b825735b61e3" />  
+    }  
+  
+    // Action 73: 启用触发器  
+    EnableTrigger("f0790f9d-79b9-404e-a625-1e19951c9438"); // <Action OrderNumber="73" TriggerOp="EnableTrigger" TriggerId="f0790f9d-79b9-404e-a625-1e19951c9438" />  
+  
+    // Action 74: 设置钓组调整  
+    if (  
+        (!控制钓组状态() && 手法钓组()) || // <ConditionGroup><ConditionSingle ExpressionL="${ev:空天姬控制钓组状态}" ExpressionR="0" /><ConditionSingle ExpressionL="${ev:空天姬手法钓组}" ExpressionR="1" /></ConditionGroup>  
+        (控制钓组状态() && !手法钓组()) // <ConditionGroup><ConditionSingle ExpressionL="${ev:空天姬控制钓组状态}" ExpressionR="1" /><ConditionSingle ExpressionL="${ev:空天姬手法钓组}" ExpressionR="0" /></ConditionGroup>  
+    )  
+    {  
+        空天姬手法钓组调整中 = "1"; // <Action OrderNumber="74" VariableOp="SetString" VariableName="空天姬手法钓组调整中" VariableExpression="1" />  
+    }  
+  
+    // Action 75: 触发钓组调整  
+    if (  
+        (!控制钓组状态() && 手法钓组()) || // <ConditionGroup><ConditionSingle ExpressionL="${ev:空天姬控制钓组状态}" ExpressionR="0" /><ConditionSingle ExpressionL="${ev:空天姬手法钓组}" ExpressionR="1" /></ConditionGroup>  
+        (控制钓组状态() && !手法钓组()) // <ConditionGroup><ConditionSingle ExpressionL="${ev:空天姬控制钓组状态}" ExpressionR="1" /><ConditionSingle ExpressionL="${ev:空天姬手法钓组}" ExpressionR="0" /></ConditionGroup>  
+    )  
+    {  
+        触发("47285b0b-d63a-4837-9020-bf14d1d530d5", force: "regexp"); // <Action OrderNumber="75" TriggerId="47285b0b-d63a-4837-9020-bf14d1d530d5" TriggerForce="regexp" />  
+    }  
+  
+    // Action 76: 启用天气触发器  
+    if (天气() == "1") // <ConditionSingle ExpressionL="${ev:空天姬天气}" ExpressionR="1" />  
+    {  
+        EnableTrigger("e377a5a8-cb44-47bf-9f5b-3faf2844661e"); // <Action OrderNumber="76" TriggerOp="EnableTrigger" TriggerId="e377a5a8-cb44-47bf-9f5b-3faf2844661e" />  
+    }  
+  
+    // Action 77: 设置参数不播报  
+    if (  
+        ( // <ConditionGroup Grouping="Or">  
+            (最大ET() && 空天姬最小ET.ToString() == "0") || // <ConditionGroup><ConditionSingle ExpressionL="${ev:空天姬最大ET}" ExpressionR="1" /><ConditionSingle ExpressionL="${v:空天姬最小ET}" ExpressionR="0" /></ConditionGroup>  
+            空天姬天气 != "" // <ConditionSingle ExpressionL="${v:空天姬天气}" ConditionType="StringNotEqualCase" />  
+        ) && // </ConditionGroup>  
+        ( // <ConditionGroup Grouping="Or">  
+            空天姬鱼识模式 == 1 || // <ConditionSingle ExpressionL="${v:空天姬鱼识模式}" ExpressionR="1" />  
+            空天姬阶段模式 != 0 || // <ConditionSingle ExpressionL="${v:空天姬阶段模式}" ExpressionR="0" ConditionType="NumericNotEqual" />  
+            鱼眼模式() || // <ConditionSingle ExpressionL="${ev:空天姬鱼眼模式}" ExpressionR="1" />  
+            空天姬拍水模式 == 1 // <ConditionSingle ExpressionL="${v:空天姬拍水模式}" ExpressionR="1" />  
+        ) // </ConditionGroup>  
+    )  
+    {  
+        空天姬参数不播报 = "1"; // <Action OrderNumber="77" VariableOp="SetString" VariableName="空天姬参数不播报" VariableExpression="1" />  
+    }  
+  
+    // Action 78: 设置最大ET结束时间  
+    if (  
+        控制海钓模式 != "1" && // <ConditionSingle ExpressionL="${v:空天姬控制海钓模式}" ExpressionR="1" ConditionType="NumericNotEqual" />  
+        !手法鱼眼() && // <ConditionSingle ExpressionL="${ev:空天姬手法鱼眼}" ExpressionR="0" />  
+        最大ET() != "0" // <ConditionSingle ExpressionL="${ev:空天姬最大ET}" ExpressionR="0" ConditionType="NumericNotEqual" />  
+    )  
+    {  
+        空天姬最大ET结束时间 = (空天姬最大ET + 当前时间戳毫秒) / 1000; // <Action OrderNumber="78" VariableOp="SetNumeric" VariableName="空天姬最大ET结束时间" VariableExpression="( ${v:空天姬最大ET} + ${_timestampms} ) / 1000" />  
+    }  
+  
+    // Action 79: 记录等待ET  
+    if (  
+        控制海钓模式 != "1" && // <ConditionSingle ExpressionL="${v:空天姬控制海钓模式}" ExpressionR="1" ConditionType="NumericNotEqual" />  
+        !手法鱼眼() && // <ConditionSingle ExpressionL="${ev:空天姬手法鱼眼}" ExpressionR="0" />  
+        最大ET() != "0" // <ConditionSingle ExpressionL="${ev:空天姬最大ET}" ExpressionR="0" ConditionType="NumericNotEqual" />  
+    )  
+    {  
+        Log("空天姬等待ET", true); // <Action OrderNumber="79" LogMessageText="空天姬等待ET" LogProcess="True" />  
+    }  
+  
+    // Action 80: 记录等待天气  
+    if (空天姬天气 != "") // <ConditionSingle ExpressionL="${v:空天姬天气}" ConditionType="StringNotEqualCase" />  
+    {  
+        Log("空天姬等待天气", true); // <Action OrderNumber="80" LogMessageText="空天姬等待天气" LogProcess="True" />  
+    }  
+  
+    // Action 81: 禁用拍击水面技能  
+    if (鱼识参数()) // <ConditionSingle ExpressionL="${ev:空天姬鱼识参数}" ExpressionR="1" />  
+    {  
+        Command($"/statusoff \"{空天姬技能[空天姬配置["语言"]]["拍击水面"]}\""); // <Action OrderNumber="81" NamedCallbackName="command" NamedCallbackParam="/statusoff ..." />  
+    }  
+  
+    // Action 82: 记录竿型并触发  
+    if (控制鱼识() && !鱼识模式() && 鱼识参数()) // <ConditionSingle ExpressionL="${ev:空天姬控制鱼识}" ExpressionR="1" /><ConditionSingle ExpressionL="${ev:空天姬鱼识模式}" ExpressionR="0" /><ConditionSingle ExpressionL="${ev:空天姬鱼识参数}" ExpressionR="1" />  
+    {  
+        Log($"空天姬竿型:{type}", true); // <Action OrderNumber="82" LogMessageText="空天姬竿型:${type}" LogProcess="True" />  
+        触发("94c20c52-5a2f-4812-853c-bc973a701cb8", "123456789112345StatusAdd 1A:238:1:1:{玩家ID}"); // <Action OrderNumber="82" TriggerId="94c20c52-5a2f-4812-853c-bc973a701cb8" TriggerText="..." />  
+    }  
+  
+    // Action 83: 记录竿型并触发  
+    if (拍水() && !拍水模式() && 拍水后预设()) // <ConditionSingle ExpressionL="${ev:空天姬拍水}" ExpressionR="1" /><ConditionSingle ExpressionL="${ev:空天姬拍水模式}" ExpressionR="0" /><ConditionSingle ExpressionL="${ev:空天姬拍水后预设}" ExpressionR="1" />  
+    {  
+        Log($"空天姬竿型:{type}", true); // <Action OrderNumber="83" LogMessageText="空天姬竿型:${type}" LogProcess="True" />  
+        触发("cd1744a7-bfc7-4c4f-a3f4-59fd5f5a5b6d", "123456789112345StatusAdd 1A:70B:1:1:{玩家ID}"); // <Action OrderNumber="83" TriggerId="cd1744a7-bfc7-4c4f-a3f4-59fd5f5a5b6d" TriggerText="..." />  
+    }  
+  
+    // Action 84: 初始化鱼识模式  
+    if (鱼识参数() || !控制鱼识()) // <ConditionSingle ExpressionL="${ev:空天姬鱼识参数}" ExpressionR="1" /><ConditionSingle ExpressionL="${ev:空天姬控制鱼识}" ExpressionR="0" />  
+    {  
+        空天姬鱼识模式 = ""; // <Action OrderNumber="84" VariableName="空天姬鱼识模式" />  
+    }  
+  
+    // Action 85: 初始化拍水模式  
+    if (拍水后预设() || !拍水()) // <ConditionSingle ExpressionL="${ev:空天姬拍水后预设}" ExpressionR="1" /><ConditionSingle ExpressionL="${ev:空天姬拍水}" ExpressionR="0" />  
+    {  
+        空天姬拍水模式 = ""; // <Action OrderNumber="85" VariableName="空天姬拍水模式" />  
+    }  
+  
+    // Action 86: 设置鱼眼模式  
+    if (鱼眼模式()) // <ConditionSingle ExpressionL="${ev:空天姬鱼眼模式}" ExpressionR="1" />  
+    {  
+        空天姬鱼眼模式 = "1"; // <Action OrderNumber="86" VariableName="空天姬鱼眼模式" VariableExpression="1" />  
+    }  
+  
+    // Action 87: 记录执行日志  
+    if (  
+        ( // <ConditionGroup Grouping="Or">  
+            (!最大ET() && !天气()) || // <ConditionGroup><ConditionSingle ExpressionL="${ev:空天姬最大ET}" ExpressionR="0" /><ConditionSingle ExpressionL="${ev:空天姬天气}" ExpressionR="0" /></ConditionGroup>  
+            (空天姬最小ET.ToString() == "0" && 最大ET() != "0" && !天气()) || // <ConditionGroup><ConditionSingle ExpressionL="${v:空天姬最小ET}" ExpressionR="0" /><ConditionSingle ExpressionL="${ev:空天姬最大ET}" ExpressionR="0" ConditionType="NumericNotEqual" /><ConditionSingle ExpressionL="${ev:空天姬天气}" ExpressionR="0" /></ConditionGroup>  
+            空天姬计数模式 == "2" // <ConditionSingle ExpressionL="${v:空天姬计数模式}" ExpressionR="2" ConditionType="StringEqualCase" />  
+        ) && // </ConditionGroup>  
+        空天姬钓饵 == "" && // <ConditionSingle ExpressionL="${空天姬钓饵}" ExpressionR="" ConditionType="StringEqualCase" />  
+        控制海钓模式 != "1" && // <ConditionSingle ExpressionL="${v:空天姬控制海钓模式}" ExpressionR="1" ConditionType="NumericNotEqual" />  
+        !手法鱼眼() // <ConditionSingle ExpressionL="${ev:空天姬手法鱼眼}" ExpressionR="0" />  
+    )  
+    {  
+        Log("空天姬执行", true); // <Action OrderNumber="87" LogMessageText="空天姬执行" TriggerForce="regexp" />  
+    }  
+  
+    // Action 88: 记录海钓执行  
+    if (!钓鱼() && 控制海钓模式() == "true") // <ConditionSingle ExpressionL="${ev:空天姬钓饵}" ExpressionR="0" /><ConditionSingle ExpressionL="${v:空天姬控制海钓模式}" ExpressionR="1" ConditionType="StringEqualCase" />  
+    {  
+        Log("空天姬海钓执行", true); // <Action OrderNumber="88" LogMessageText="空天姬海钓执行" TriggerForce="regexp" />  
+    }  
+  
+    // Action 89: 记录拍水启动  
+    if (  
+        最大ET() != "0" && // <ConditionSingle ExpressionL="${ev:空天姬最大ET}" ConditionType="NumericNotEqual" />  
+        拍目标() != "0" && // <ConditionSingle ExpressionL="${ev:空天姬拍目标}" ExpressionR="0" ConditionType="NumericNotEqual" />  
+        空天姬最小ET.ToString() != "0" && // <ConditionSingle ExpressionL="${v:空天姬最小ET}" ExpressionR="0" ConditionType="StringNotEqualCase" />  
+        控制海钓模式 != "1" && // <ConditionSingle ExpressionL="${v:空天姬控制海钓模式}" ExpressionR="1" ConditionType="NumericNotEqual" />  
+        空天姬计数模式 != 2 && // <ConditionSingle ExpressionL="${v:空天姬计数模式}" ExpressionR="2" ConditionType="NumericNotEqual" />  
+        空天姬饵鱼模式 == "0" && // <ConditionSingle ExpressionL="${ev:空天姬饵鱼模式}" ExpressionR="0" />  
+        !钓鱼() && // <ConditionSingle ExpressionL="${ev:空天姬钓饵}" ExpressionR="0" ConditionType="StringEqualCase" />  
+        (空天姬拍水 != 1 || 空天姬控制鱼计 < 9) && // <ConditionGroup><ConditionSingle ExpressionL="${v:空天姬拍水}" ExpressionR="1" ConditionType="NumericNotEqual" /><ConditionSingle ExpressionL="${v:空天姬控制鱼计}" ExpressionR="9" ConditionType="NumericLess" /></ConditionGroup>  
+        !大鱼竿型2()) // <ConditionSingle ExpressionL="${ev:空天姬大鱼竿型2}" ExpressionR="0" ConditionType="StringEqualNocase" />  
+    )  
+    {  
+        Log("空天姬拍水启动", true); // <Action OrderNumber="89" LogMessageText="空天姬拍水启动" ActionType="LogMessage" />  
+    }  
+  
+    // Action 90: 记录饵鱼启动  
+    if (  
+        最大ET() != "0" && // <ConditionSingle ExpressionL="${ev:空天姬最大ET}" ConditionType="NumericNotEqual" />  
+        空天姬最小ET.ToString() != "0" && // <ConditionSingle ExpressionL="${v:空天姬最小ET}" ExpressionR="0" ConditionType="StringNotEqualCase" />  
+        !控制海钓鱼() && // <ConditionSingle ExpressionL="${ev:expression}" />  
+        空天姬饵鱼模式 != "0" && // <ConditionSingle ExpressionL="${v:空天姬饵鱼模式}" ExpressionR="0" ConditionType="NumericNotEqual" />  
+        !钓鱼() && // <ConditionSingle ExpressionL="${expression}" />  
+        空天姬计数模式 != "2" && // <ConditionSingle ExpressionL="${v:空天姬计数模式}" ExpressionR="2" ConditionType="NumericNotEqual" />  
+        (控制以小钓大机会 != 1 || // <ConditionSingle ExpressionL="${v:空天姬控制以小钓大机会}" ExpressionR="1" ConditionType="NumericNotEqual" />  
+        (魚篓高度 < 3 && 玩家等级 > 90)) // <ConditionGroup><ConditionSingle ExpressionL="${t:空天姬魚篓.h}" ExpressionR="3" ConditionType="NumericLess" /><ConditionSingle ExpressionL="${_me.level}" ExpressionR="90" ConditionType="NumericGreater" /></ConditionGroup>  
+    )  
+    {  
+        Log("空天姬饵子启动", true); // <Action OrderNumber="90" LogMessageText="空天姬饵鱼启动" LogProcess="True" />  
+    }  
+  
+    // Action 91: 记录鱼眼启动  
+    if (  
+        空天姬钓饵 == "" && // <ConditionSingle ExpressionL="${空天姬钓饵}" ExpressionR="" ConditionType="StringEqualCase" />  
+        !控制海钓鱼() && // <ConditionSingle ExpressionL="${expression}" />  
+        手法鱼眼() && // <ConditionSingle ExpressionL="${ev:空天姬手法鱼眼}" ExpressionR="1" ConditionType="StringEqualCase" />  
+        !天气() && // <ConditionSingle ExpressionL="${ev:expression}" ExpressionR="0" />  
+        !鱼眼() // <ConditionSingle ExpressionL="${expression}" ExpressionR="0" ConditionType="StringEqualCase" />  
+    )  
+    {  
+        Log("空天姬魚眼启动", true); // <Action OrderNumber="91" LogMessageText="空天姬鱼眼启动" TriggerForce="regexp" />  
+    }  
+  
+    // Action 92: 记录钓鱼动作  
+    if (  
+        空天姬钓饵 != "" && // <ConditionSingle ExpressionL="${expression}" ConditionType="StringNotEqualCase" />  
+    )  
+    空天姬钓饵名.IndexOf(空天姬釣饵) != 0) // <ConditionSingle ExpressionL="${pl:空天姬钓饵名.indexOf(${expression})}" ExpressionR="0" ExpressionType="NumericNotEqual" />  
+    {  
+        Log("空天姬钓饵启动", true); // <Action OrderNumber="92" LogMessageText="空天姬钓饵启动" />  
+    }  
+  
+    // Action 93: 发送更换钓饵消息  
+    if (  
+        空天姬钓饵 != "" && // <ConditionSingle ExpressionL="${expression}" ConditionType="StringNotEqualCase" />  
+    )  
+    空天姬釣饵名.IndexOf(空天姬钓鱼) // <ConditionSingle ExpressionL="${expression}" ExpressionR="0" ConditionType="NumericNotEqual" />  
+    )  
+    {  
+        Command($"/e ${KTJGetTranslation("消息开始更换钓饵", 空天姬配置["界面语言"].ToInt32())}"); // <Action OrderNumber="93" NamedCallbackName="command" NamedCallbackParam="..." TriggerText="..." />  
+    }  
+  
+    // Action 94: 静音系统音效  
+    if (  
+        !鱼识模式() && // <ConditionSingle ExpressionL="${ev:空天姬鱼识模式}" ExpressionR="0" ConditionType="StringEqualCase" />  
+        空天姬釣饵 == "" && // <ConditionSingle ExpressionL="${空天姬釣饵}" ExpressionR="" ConditionType="StringEqualCase" />  
+        空天姬配置["关闭系统音"] == "1" && // <ConditionSingle ExpressionL="${pd:空天姬配置[关闭系统音]}" ExpressionR="1" ConditionType="StringEqualCase" />  
+        空天姬控制系统音I != "0" && // <ConditionSingle ExpressionL="${v:空天姬控制系统音I}" ExpressionR="0" ConditionType="StringNotEqualCase" />  
+        !拍水模式() // <ConditionSingle ExpressionL="${ev:空天姬拍水模式}" ExpressionR="0" ConditionType="StringEqualCase" />  
+    )  
+    {  
+        await Task.Delay(300); // <Action OrderNumber="94" ExecutionDelayExpression="300" />  
+        Command("/systemsounds 0"); // <Action OrderNumber="94" NamedCallbackName="command" NamedCallbackParam="/systemsounds 0" TriggerText="..." />  
+    }  
+  
+    // Action 95: 发送单天气提示  
+    if (空天姬天气 != "" && 空天姬最大ET.ToString() == "") // <ConditionSingle ExpressionL="${v:空天姬天气}" ConditionType="StringNotEqualCase" /><ConditionSingle ExpressionL="${空天姬最大ET}" ExpressionR="" ConditionType="StringEqualCase" />  
+    {  
+        Command($"/e {KTJGetTranslation("消息单天气提示", 空天姬配置["界面语言"].ToInt())}"); // <Action OrderNumber="95" NamedCallbackName="command" NamedCallbackParam="..." />  
+    }  
+  
+// Action 96: 发送切换内层预设消息  
+    if (阶段模式()) // <ConditionSingle ExpressionL="${ev:空天姬阶段模式}" ExpressionR="1" ConditionType="StringEqualCase" />  
+    {  
+        Command($"/e {KTJGetTranslationByIndex("消息切换内层预设", 空天姬配置["界面语言"].ToInt())}"); // <Action OrderNumber="96" NamedCallbackName="command" NamedCallbackParam="/e ${storage:KTJGetTranslationByIndex(消息切换内层预设,${pd:空天姬配置[界面语言]})}" />  
+    }  
+  
+    // Action 97: 发送鱼识参数消息  
+    if (鱼识参数()) // <ConditionSingle ExpressionL="${ev:空天姬鱼识参数}" ExpressionR="1" ConditionType="StringEqualCase" />  
+    {  
+        Command($"/e {KTJGetTranslationByIndex("消息鱼识参数", 空天姬配置["界面语言"].ToInt())}"); // <Action OrderNumber="97" NamedCallbackName="command" NamedCallbackParam="/e ${storage:KTJGetTranslationByIndex(消息鱼识参数,${pd:空天姬配置[界面语言]})}" />  
+    }  
+  
+    // Action 98: 发送参数消息  
+    if (  
+        空天姬参数不播报 != "1" && // <ConditionSingle ExpressionL="${v:空天姬参数不播报}" ExpressionR="1" ConditionType="StringNotEqualCase" />  
+        !鱼识模式() && // <ConditionSingle ExpressionL="${ev:空天姬鱼识模式}" ExpressionR="0" ConditionType="StringEqualCase" />  
+        控制海钓模式 != "1" && // <ConditionSingle ExpressionL="${v:空天姬控制海钓模式}" ExpressionR="1" ConditionType="NumericNotEqual" />  
+        !鱼眼模式() && // <ConditionSingle ExpressionL="${ev:空天姬鱼眼模式}" ExpressionR="0" ConditionType="StringEqualCase" />  
+        !拍水模式() && // <ConditionSingle ExpressionL="${ev:空天姬拍水模式}" ExpressionR="0" ConditionType="StringEqualCase" />  
+        空岛模式 != "1" // <ConditionSingle ExpressionL="${ev:空天姬空岛模式}" ExpressionR="1" ConditionType="NumericNotEqual" />  
+    )  
+    {  
+        Command($"/e {KTJGetTranslationByIndex($"消息参数{空天姬参数}", 空天姬配置["界面语言"].ToInt())}"); // <Action OrderNumber="98" NamedCallbackName="command" NamedCallbackParam="/e ${storage:KTJGetTranslationByIndex(消息参数${v:空天姬参数},${pd:空天姬配置[界面语言]})}" />  
+    }  
+  
+    // Action 99: 发送目标消息  
+    if (  
+        空天姬目标 != "" && // <ConditionSingle ExpressionL="${空天姬目标}" ConditionType="StringNotEqualCase" />  
+        !鱼识模式() && // <ConditionSingle ExpressionL="${ev:空天姬鱼识模式}" ExpressionR="0" ConditionType="StringEqualCase" />  
+        控制海钓模式 != "1" && // <ConditionSingle ExpressionL="${v:空天姬控制海钓模式}" ExpressionR="1" ConditionType="NumericNotEqual" />  
+        !鱼眼模式() && // <ConditionSingle ExpressionL="${ev:空天姬鱼眼模式}" ExpressionR="0" ConditionType="StringEqualCase" />  
+        !拍水模式() && // <ConditionSingle ExpressionL="${ev:空天姬拍水模式}" ExpressionR="0" ConditionType="StringEqualCase" />  
+        空岛模式 != "1" // <ConditionSingle ExpressionL="${ev:空天姬空岛模式}" ExpressionR="1" ConditionType="NumericNotEqual" />  
+    )  
+    {  
+        Command($"/e {KTJGetTranslationByIndex($"消息目标{空天姬目标}", 空天姬配置["界面语言"].ToInt())}"); // <Action OrderNumber="99" NamedCallbackName="command" NamedCallbackParam="/e ${storage:KTJGetTranslationByIndex(消息目标${空天姬目标},${pd:空天姬配置[界面语言]})}" />  
+    }  
+  
+    // Action 100: 发送预设备注消息  
+    if (  
+        空天姬预设备注 != "" && // <ConditionSingle ExpressionL="${空天姬预设备注}" ConditionType="StringNotEqualCase" />  
+        !鱼识模式() && // <ConditionSingle ExpressionL="${ev:空天姬鱼识模式}" ExpressionR="0" ConditionType="StringEqualCase" />  
+        控制海钓模式 != "1" && // <ConditionSingle ExpressionL="${v:空天姬控制海钓模式}" ExpressionR="1" ConditionType="NumericNotEqual" />  
+        !鱼眼模式() && // <ConditionSingle ExpressionL="${ev:空天姬鱼眼模式}" ExpressionR="0" ConditionType="StringEqualCase" />  
+        !拍水模式() && // <ConditionSingle ExpressionL="${ev:空天姬拍水模式}" ExpressionR="0" ConditionType="StringEqualCase" />  
+        空岛模式 != "1" // <ConditionSingle ExpressionL="${ev:空天姬空岛模式}" ExpressionR="1" ConditionType="NumericNotEqual" />  
+    )  
+    {  
+        Command($"/e {KTJGetTranslationByIndex($"消息预设备注{空天姬预设备注}", 空天姬配置["界面语言"].ToInt())}"); // <Action OrderNumber="100" NamedCallbackName="command" NamedCallbackParam="/e ${storage:KTJGetTranslationByIndex(消息预设备注${空天姬预设备注},${pd:空天姬配置[界面语言]})}" />  
+    }  
+  
+    // Action 101: 发送计数目标消息  
+    if (  
+        计数目标1 != "" && // <ConditionSingle ExpressionL="${空天姬计数目标1}" ConditionType="StringNotEqualCase" />  
+        !鱼识模式() && // <ConditionSingle ExpressionL="${ev:空天姬鱼识模式}" ExpressionR="0" ConditionType="StringEqualCase" />  
+        控制海钓模式 != "1" && // <ConditionSingle ExpressionL="${v:空天姬控制海钓模式}" ExpressionR="1" ConditionType="NumericNotEqual" />  
+        !鱼眼模式() && // <ConditionSingle ExpressionL="${ev:空天姬鱼眼模式}" ExpressionR="0" ConditionType="StringEqualCase" />  
+        !拍水模式() && // <ConditionSingle ExpressionL="${ev:空天姬拍水模式}" ExpressionR="0" ConditionType="StringEqualCase" />  
+        空岛模式 != "1" // <ConditionSingle ExpressionL="${ev:空天姬空岛模式}" ExpressionR="1" ConditionType="NumericNotEqual" />  
+    )  
+    {  
+        Command($"/e {KTJGetTranslationByIndex($"消息计数目标{计数目标1}", 空天姬配置["界面语言"].ToInt())}"); // <Action OrderNumber="101" NamedCallbackName="command" NamedCallbackParam="/e ${storage:KTJGetTranslationByIndex(消息计数目标${空天姬计数目标1},${pd:空天姬配置[界面语言]})}" />  
+    }  
+  
+    // Action 102: 发送天气消息  
+    if (  
+        空天姬天气 != "" && // <ConditionSingle ExpressionL="${空天姬天气}" ConditionType="StringNotEqualCase" />  
+        !鱼识模式() && // <ConditionSingle ExpressionL="${ev:空天姬鱼识模式}" ExpressionR="0" ConditionType="StringEqualCase" />  
+        控制海钓模式 != "1" && // <ConditionSingle ExpressionL="${v:空天姬控制海钓模式}" ExpressionR="1" ConditionType="NumericNotEqual" />  
+        !鱼眼模式() && // <ConditionSingle ExpressionL="${ev:空天姬鱼眼模式}" ExpressionR="0" ConditionType="StringEqualCase" />  
+        !拍水模式() && // <ConditionSingle ExpressionL="${ev:空天姬拍水模式}" ExpressionR="0" ConditionType="StringEqualCase" />  
+        空岛模式 != "1" // <ConditionSingle ExpressionL="${ev:空天姬空岛模式}" ExpressionR="1" ConditionType="NumericNotEqual" />  
+    )  
+    {  
+        Command($"/e {KTJGetTranslationByIndex($"消息天气{空天姬天气}", 空天姬配置["界面语言"].ToInt())}"); // <Action OrderNumber="102" NamedCallbackName="command" NamedCallbackParam="/e ${storage:KTJGetTranslationByIndex(消息天气${空天姬天气},${pd:空天姬配置[界面语言]})}" />  
+    }  
+  
+    // Action 103: 发送ET消息  
+    if (  
+        空天姬最小ET.ToString() != "" && // <ConditionSingle ExpressionL="${空天姬最小ET}" ConditionType="StringNotEqualCase" />  
+        !鱼识模式() && // <ConditionSingle ExpressionL="${ev:空天姬鱼识模式}" ExpressionR="0" ConditionType="StringEqualCase" />  
+        控制海钓模式 != "1" && // <ConditionSingle ExpressionL="${v:空天姬控制海钓模式}" ExpressionR="1" ConditionType="NumericNotEqual" />  
+        !鱼眼模式() && // <ConditionSingle ExpressionL="${ev:空天姬鱼眼模式}" ExpressionR="0" ConditionType="StringEqualCase" />  
+        !拍水模式() && // <ConditionSingle ExpressionL="${ev:空天姬拍水模式}" ExpressionR="0" ConditionType="StringEqualCase" />  
+        空岛模式 != "1" // <ConditionSingle ExpressionL="${ev:空天姬空岛模式}" ExpressionR="1" ConditionType="NumericNotEqual" />  
+    )  
+    {  
+        Command($"/e {KTJGetTranslationByIndex($"消息ET{空天姬最小ET}", 空天姬配置["界面语言"].ToInt())}"); // <Action OrderNumber="103" NamedCallbackName="command" NamedCallbackParam="/e ${storage:KTJGetTranslationByIndex(消息ET${空天姬最小ET},${pd:空天姬配置[界面语言]})}" />  
+    }  
+  
+    // Action 104: 发送竿型消息  
+    if (  
+        !鱼识模式() && // <ConditionSingle ExpressionL="${ev:空天姬鱼识模式}" ExpressionR="0" ConditionType="StringEqualCase" />  
+        控制海钓模式 != "1" && // <ConditionSingle ExpressionL="${v:空天姬控制海钓模式}" ExpressionR="1" ConditionType="NumericNotEqual" />  
+        !鱼眼模式() && // <ConditionSingle ExpressionL="${ev:空天姬鱼眼模式}" ExpressionR="0" ConditionType="StringEqualCase" />  
+        !拍水模式() && // <ConditionSingle ExpressionL="${ev:空天姬拍水模式}" ExpressionR="0" ConditionType="StringEqualCase" />  
+        空岛模式 != "1" // <ConditionSingle ExpressionL="${ev:空天姬空岛模式}" ExpressionR="1" ConditionType="NumericNotEqual" />  
+    )  
+    {  
+        Command($"/e {KTJGetTranslationByIndex($"消息竿型{type}", 空天姬配置["界面语言"].ToInt())}"); // <Action OrderNumber="104" NamedCallbackName="command" NamedCallbackParam="/e ${storage:KTJGetTranslationByIndex(消息竿型${type},${pd:空天姬配置[界面语言]})}" />  
+    }  
+  
+    // Action 105: 发送拍水消息  
+    if (  
+        空天姬拍目标 != "" && // <ConditionSingle ExpressionL="${空天姬拍目标}" ConditionType="StringNotEqualCase" />  
+        !鱼识模式() && // <ConditionSingle ExpressionL="${ev:空天姬鱼识模式}" ExpressionR="0" ConditionType="StringEqualCase" />  
+        控制海钓模式 != "1" && // <ConditionSingle ExpressionL="${v:空天姬控制海钓模式}" ExpressionR="1" ConditionType="NumericNotEqual" />  
+        !鱼眼模式() && // <ConditionSingle ExpressionL="${ev:空天姬鱼眼模式}" ExpressionR="0" ConditionType="StringEqualCase" />  
+        !拍水模式() && // <ConditionSingle ExpressionL="${ev:空天姬拍水模式}" ExpressionR="0" ConditionType="StringEqualCase" />  
+        空岛模式 != "1" // <ConditionSingle ExpressionL="${ev:空天姬空岛模式}" ExpressionR="1" ConditionType="NumericNotEqual" />  
+    )  
+    {  
+        Command($"/e {KTJGetTranslationByIndex($"消息拍水{空天姬拍目标}", 空天姬配置["界面语言"].ToInt())}"); // <Action OrderNumber="105" NamedCallbackName="command" NamedCallbackParam="/e ${storage:KTJGetTranslationByIndex(消息拍水${空天姬拍目标},${pd:空天姬配置[界面语言]})}" />  
+    }  
+  
+    // Action 106: 发送鱼篓消息  
+    if (  
+        空天姬手法鱼篓 == "1" && // <ConditionSingle ExpressionL="${v:空天姬手法鱼篓}" ExpressionR="1" ConditionType="StringEqualCase" />  
+        !鱼识模式() && // <ConditionSingle ExpressionL="${ev:空天姬鱼识模式}" ExpressionR="0" ConditionType="StringEqualCase" />  
+        控制海钓模式 != "1" && // <ConditionSingle ExpressionL="${v:空天姬控制海钓模式}" ExpressionR="1" ConditionType="NumericNotEqual" />  
+        !鱼眼模式() && // <ConditionSingle ExpressionL="${ev:空天姬鱼眼模式}" ExpressionR="0" ConditionType="StringEqualCase" />  
+        !拍水模式() && // <ConditionSingle ExpressionL="${ev:空天姬拍水模式}" ExpressionR="0" ConditionType="StringEqualCase" />  
+        空岛模式 != "1" // <ConditionSingle ExpressionL="${ev:空天姬空岛模式}" ExpressionR="1" ConditionType="NumericNotEqual" />  
+    )  
+    {  
+        Command($"/e {KTJGetTranslationByIndex("消息鱼篓", 空天姬配置["界面语言"].ToInt())}"); // <Action OrderNumber="106" NamedCallbackName="command" NamedCallbackParam="/e ${storage:KTJGetTranslationByIndex(消息鱼篓,${pd:空天姬配置[界面语言]})}" />  
+    }  
+  
+    // Action 107: 发送多提消息  
+    if (  
+        空天姬手法多提 != "" && // <ConditionSingle ExpressionL="${空天姬手法多提}" ConditionType="StringNotEqualCase" />  
+        !鱼识模式() && // <ConditionSingle ExpressionL="${ev:空天姬鱼识模式}" ExpressionR="0" ConditionType="StringEqualCase" />  
+        控制海钓模式 != "1" && // <ConditionSingle ExpressionL="${v:空天姬控制海钓模式}" ExpressionR="1" ConditionType="NumericNotEqual" />  
+        !鱼眼模式() && // <ConditionSingle ExpressionL="${ev:空天姬鱼眼模式}" ExpressionR="0" ConditionType="StringEqualCase" />  
+        !拍水模式() && // <ConditionSingle ExpressionL="${ev:空天姬拍水模式}" ExpressionR="0" ConditionType="StringEqualCase" />  
+        空岛模式 != "1" // <ConditionSingle ExpressionL="${ev:空天姬空岛模式}" ExpressionR="1" ConditionType="NumericNotEqual" />  
+    )  
+    {  
+        Command($"/e {KTJGetTranslationByIndex($"消息多提{空天姬手法多提}", 空天姬配置["界面语言"].ToInt())}"); // <Action OrderNumber="107" NamedCallbackName="command" NamedCallbackParam="/e ${storage:KTJGetTranslationByIndex(消息多提${空天姬手法多提},${pd:空天姬配置[界面语言]})}" />  
+    }  
+  
+    // Action 108: 发送钓饵消息  
+    if (  
+        空天姬钓饵 != "" && // <ConditionSingle ExpressionL="${空天姬钓饵}" ConditionType="StringNotEqualCase" />  
+        !鱼识模式() && // <ConditionSingle ExpressionL="${ev:空天姬鱼识模式}" ExpressionR="0" ConditionType="StringEqualCase" />  
+        控制海钓模式 != "1" && // <ConditionSingle ExpressionL="${v:空天姬控制海钓模式}" ExpressionR="1" ConditionType="NumericNotEqual" />  
+        !鱼眼模式() && // <ConditionSingle ExpressionL="${ev:空天姬鱼眼模式}" ExpressionR="0" ConditionType="StringEqualCase" />  
+        !拍水模式() && // <ConditionSingle ExpressionL="${ev:空天姬拍水模式}" ExpressionR="0" ConditionType="StringEqualCase" />  
+        空岛模式 != "1" // <ConditionSingle ExpressionL="${ev:空天姬空岛模式}" ExpressionR="1" ConditionType="NumericNotEqual" />  
+    )  
+    {  
+        Command($"/e {KTJGetTranslationByIndex($"消息钓饵{空天姬钓饵}", 空天姬配置["界面语言"].ToInt())}"); // <Action OrderNumber="108" NamedCallbackName="command" NamedCallbackParam="/e ${storage:KTJGetTranslationByIndex(消息钓饵${空天姬钓饵},${pd:空天姬配置[界面语言]})}" />  
+    }  
+  
+    // Action 109: 发送鱼眼消息  
+    if (  
+        空天姬手法鱼眼 == "1" && // <ConditionSingle ExpressionL="${v:空天姬手法鱼眼}" ExpressionR="1" ConditionType="StringEqualCase" />  
+        !鱼识模式() && // <ConditionSingle ExpressionL="${ev:空天姬鱼识模式}" ExpressionR="0" ConditionType="StringEqualCase" />  
+        控制海钓模式 != "1" && // <ConditionSingle ExpressionL="${v:空天姬控制海钓模式}" ExpressionR="1" ConditionType="NumericNotEqual" />  
+        !鱼眼模式() && // <ConditionSingle ExpressionL="${ev:空天姬鱼眼模式}" ExpressionR="0" ConditionType="StringEqualCase" />  
+        !拍水模式() && // <ConditionSingle ExpressionL="${ev:空天姬拍水模式}" ExpressionR="0" ConditionType="StringEqualCase" />  
+        空岛模式 != "1" // <ConditionSingle ExpressionL="${ev:空天姬空岛模式}" ExpressionR="1" ConditionType="NumericNotEqual" />  
+    )  
+    {  
+        Command($"/e {KTJGetTranslationByIndex("消息鱼眼", 空天姬配置["界面语言"].ToInt())}"); // <Action OrderNumber="109" NamedCallbackName="command" NamedCallbackParam="/e ${storage:KTJGetTranslationByIndex(消息鱼眼,${pd:空天姬配置[界面语言]})}" />  
+    }  
+  
+    // Action 110: 发送阶段参数消息  
+    if (  
+        空天姬阶段参数 != "" && // <ConditionSingle ExpressionL="${空天姬阶段参数}" ConditionType="StringNotEqualCase" />  
+        !鱼识模式() && // <ConditionSingle ExpressionL="${ev:空天姬鱼识模式}" ExpressionR="0" ConditionType="StringEqualCase" />  
+        控制海钓模式 != "1" && // <ConditionSingle ExpressionL="${v:空天姬控制海钓模式}" ExpressionR="1" ConditionType="NumericNotEqual" />  
+        !鱼眼模式() && // <ConditionSingle ExpressionL="${ev:空天姬鱼眼模式}" ExpressionR="0" ConditionType="StringEqualCase" />  
+        !拍水模式() && // <ConditionSingle ExpressionL="${ev:空天姬拍水模式}" ExpressionR="0" ConditionType="StringEqualCase" />  
+        空岛模式 != "1" // <ConditionSingle ExpressionL="${ev:空天姬空岛模式}" ExpressionR="1" ConditionType="NumericNotEqual" />  
+    )  
+    {  
+        Command($"/e {KTJGetTranslationByIndex($"消息阶段参数{空天姬阶段参数}", 空天姬配置["界面语言"].ToInt())}"); // <Action OrderNumber="110" NamedCallbackName="command" NamedCallbackParam="/e ${storage:KTJGetTranslationByIndex(消息阶段参数${空天姬阶段参数},${pd:空天姬配置[界面语言]})}" />  
+    }  
+  
+    // Action 111: 发送拍水后预设消息  
+    if (  
+        空天姬拍水后预设 != "" && // <ConditionSingle ExpressionL="${空天姬拍水后预设}" ConditionType="StringNotEqualCase" />  
+        !鱼识模式() && // <ConditionSingle ExpressionL="${ev:空天姬鱼识模式}" ExpressionR="0" ConditionType="StringEqualCase" />  
+        控制海钓模式 != "1" && // <ConditionSingle ExpressionL="${v:空天姬控制海钓模式}" ExpressionR="1" ConditionType="NumericNotEqual" />  
+        !鱼眼模式() && // <ConditionSingle ExpressionL="${ev:空天姬鱼眼模式}" ExpressionR="0" ConditionType="StringEqualCase" />  
+        !拍水模式() && // <ConditionSingle ExpressionL="${ev:空天姬拍水模式}" ExpressionR="0" ConditionType="StringEqualCase" />  
+        空岛模式 != "1" // <ConditionSingle ExpressionL="${ev:空天姬空岛模式}" ExpressionR="1" ConditionType="NumericNotEqual" />  
+    )  
+    {  
+        Command($"/e {KTJGetTranslationByIndex($"消息拍水后预设{空天姬拍水后预设}", 空天姬配置["界面语言"].ToInt())}"); // <Action OrderNumber="111" NamedCallbackName="command" NamedCallbackParam="/e ${storage:KTJGetTranslationByIndex(消息拍水后预设${空天姬拍水后预设},${pd:空天姬配置[界面语言]})}" />  
+    }  
+  
+    // Action 112: 触发初始化完成  
+    触发("b7f5e6a2-9f8b-4d5c-8e2a-5d6f7a8c9b0d", force: "regexp"); // <Action OrderNumber="112" TriggerId="b7f5e6a2-9f8b-4d5c-8e2a-5d6f7a8c9b0d" TriggerForce="regexp" />  
+}  
+```  
+### Handle 方法  
+```csharp  
+public static void Handle(object _1, string val) {  
+  AssignValues(val);  
+  static void AssignValues(string input) {  
+    int _lang = int.TryParse(GetDictVariable(true, "空天姬配置")  
+                                 ?.GetValue("界面语言")  
+                                 ?.ToString(),  
+                             out var l) &&  
+                        l != 0  
+                    ? l  
+                    : MissFisher.lang;  
+  
+    string 获取翻译(string s) {  
+      return I18n.GetTranslationByIndex(s, _lang);  
+    }  
+  
+    int 单语言空间 = int.Parse("${env:单语言空间}");  
+    int 单语言空间乘二 = 单语言空间 * 2;  
+  
+    int 非水产品空间 = int.Parse("${env:非水产品空间}");  
+    int 非水产品空间乘二 = 非水产品空间 * 2;  
+    // 按逗号分割传入的字符串  
+    string[] values = input.Split(',');  
+  
+    // 检查分割后的数组长度是否足够  
+    if (values.Length < 49)  // 49 是硬编码变量的数量  
+    {  
+      return;  
+    }  
+  
+    // 直接赋值给硬编码的变量  
+    string 空天姬目标 = values[0];  
+    string 空天姬拍最小区间非撒饵 = values[1];  
+    string 空天姬拍最小区间 = values[2];  
+    string 空天姬拍最大区间非撒饵 = values[3];  
+    string 空天姬拍最大区间 = values[4];  
+    string 空天姬大鱼最小区间非撒饵1 = values[5];  
+    string 空天姬大鱼最小区间1 = values[6];  
+    string 空天姬大鱼最大区间非撒饵1 = values[7];  
+    string 空天姬大鱼最大区间1 = values[8];  
+    string 空天姬大鱼最小区间非撒饵2 = values[9];  
+    string 空天姬大鱼最小区间2 = values[10];  
+    string 空天姬大鱼最大区间非撒饵2 = values[11];  
+    string 空天姬大鱼最大区间2 = values[12];  
+    string 空天姬大鱼最小区间非撒饵3 = values[13];  
+    string 空天姬大鱼最小区间3 = values[14];  
+    string 空天姬大鱼最大区间非撒饵3 = values[15];  
+    string 空天姬大鱼最大区间3 = values[16];  
+    string 空天姬大鱼最小区间非撒饵4 = values[17];  
+    string 空天姬大鱼最小区间4 = values[18];  
+    string 空天姬大鱼最大区间非撒饵4 = values[19];  
+    string 空天姬大鱼最大区间4 = values[20];  
+    string 空天姬拍竿型 = values[21];  
+    string 空天姬大鱼额外竿型1 = values[22];  
+    string 空天姬大鱼竿型1 = values[23];  
+    string 空天姬大鱼额外竿型2 = values[24];  
+    string 空天姬大鱼竿型2 = values[25];  
+    string 空天姬大鱼额外竿型3 = values[26];  
+    string 空天姬大鱼竿型3 = values[27];  
+    string 空天姬大鱼额外竿型4 = values[28];  
+    string 空天姬大鱼竿型4 = values[29];  
+    string 空天姬大鱼技巧提钩1 = values[30];  
+    string 空天姬大鱼技巧提钩2 = values[31];  
+    string 空天姬大鱼技巧提钩3 = values[32];  
+    string 空天姬大鱼技巧提钩4 = values[33];  
+    string 空天姬大鱼技巧提钩5 = values[34];  
+    string 空天姬专一多提 = values[35];  
+    string 空天姬拍目标 = values[36];  
+    string 空天姬大鱼目标1 = values[37];  
+    string 空天姬大鱼目标2 = values[38];  
+    string 空天姬大鱼目标3 = values[39];  
+    string 空天姬专一目标 = values[40];  
+    string 空天姬大鱼鱼篓1 = values[41];  
+    string 空天姬大鱼鱼篓2 = values[42];  
+    string 空天姬大鱼鱼篓3 = values[43];  
+    string 空天姬目标计数1 = values[44];  
+    string 空天姬计数目标1 = values[45];  
+    string 空天姬目标计数2 = values[46];  
+    string 空天姬计数目标2 = values[47];  
+    string 空天姬目标计数3 = values[48];  
+    string 空天姬计数目标3 = values[49];  
+  
+    // 获取用户配置中的延迟时间项  
+    VariableDictionary 字典 =  
+        GetDictVariable(true, "空天姬配置") ?? new VariableDictionary();  
+  
+    string GetValueOrDefault(string key, string defaultValue) {  
+      return 字典.GetValue(key)?.ToString() == ""  
+                 ? defaultValue  
+                 : 字典.GetValue(key).ToString();  
+    }  
+  
+    double 延迟时间 = double.Parse(GetValueOrDefault("延迟时间", "0.0"));  
+  
+    // 获取钓饵表，也包含鱼类  
+  
+    VariableList 空天姬钓饵名 =  
+        GetListVariable(true, "空天姬钓饵名") ?? new VariableList();  
+    VariableList 空天姬钓饵ID =  
+        GetListVariable(true, "空天姬钓饵ID") ?? new VariableList();  
+  
+    VariableList 空天姬非水产品名 =  
+        GetListVariable(true, "空天姬非水产品名") ?? new VariableList();  
+    VariableList 空天姬非水产品ID =  
+        GetListVariable(true, "空天姬非水产品ID") ?? new VariableList();  
+  
+    StringBuilder 错误信息 = new();  
+  
+    // 用来提取目标的正则  
+    Regex 正则提取 = new(@"^【?[?？]?([^】]+)】?");  
+    Regex 正则鱼名否定符 = new(@"^【?[?？][^?？]");  
+  
+    // 建立手法和修饰词的映射  
+    Dictionary<string, string> 关键字映射 = new() {  
+      { "不撒饵", "空天姬手法不撒饵" }, { "收藏", "空天姬手法收藏品" },  
+      { "攒鱼计", "空天姬手法攒鱼计" }, { "套娃", "空天姬手法套娃" },  
+      { "知识", "空天姬手法知识" },     { "引诱", "空天姬手法引诱" },  
+      { "重随", "空天姬手法重随" },     { "鱼影", "空天姬手法鱼影" },  
+      { "钓组", "空天姬手法钓组" },     { "不收集", "空天姬手法不收集" },  
+      { "回收", "空天姬手法回收" },  
+    };  
+  
+    设置标量("空天姬拍最小区间",  
+             处理撒饵竿时(空天姬拍最小区间, 空天姬拍最小区间非撒饵));  
+    设置标量("空天姬拍最大区间",  
+             处理撒饵竿时(空天姬拍最大区间, 空天姬拍最大区间非撒饵));  
+    设置标量("空天姬大鱼最小区间1",  
+             处理撒饵竿时(空天姬大鱼最小区间1, 空天姬大鱼最小区间非撒饵1));  
+    设置标量("空天姬大鱼最大区间1",  
+             处理撒饵竿时(空天姬大鱼最大区间1, 空天姬大鱼最大区间非撒饵1));  
+    设置标量("空天姬大鱼最小区间2",  
+             处理撒饵竿时(空天姬大鱼最小区间2, 空天姬大鱼最小区间非撒饵2));  
+    设置标量("空天姬大鱼最大区间2",  
+             处理撒饵竿时(空天姬大鱼最大区间2, 空天姬大鱼最大区间非撒饵2));  
+    设置标量("空天姬大鱼最小区间3",  
+             处理撒饵竿时(空天姬大鱼最小区间3, 空天姬大鱼最小区间非撒饵3));  
+    设置标量("空天姬大鱼最大区间3",  
+             处理撒饵竿时(空天姬大鱼最大区间3, 空天姬大鱼最大区间非撒饵3));  
+    设置标量("空天姬大鱼最小区间4",  
+             处理撒饵竿时(空天姬大鱼最小区间4, 空天姬大鱼最小区间非撒饵4));  
+    设置标量("空天姬大鱼最大区间4",  
+             处理撒饵竿时(空天姬大鱼最大区间4, 空天姬大鱼最大区间非撒饵4));  
+  
+    设置标量("空天姬拍最小区间非撒饵",  
+             处理非撒饵竿时(空天姬拍最小区间非撒饵, 空天姬拍最小区间));  
+    设置标量("空天姬拍最大区间非撒饵",  
+             处理非撒饵竿时(空天姬拍最大区间非撒饵, 空天姬拍最大区间));  
+    设置标量("空天姬大鱼最小区间非撒饵1",  
+             处理非撒饵竿时(空天姬大鱼最小区间非撒饵1, 空天姬大鱼最小区间1));  
+    设置标量("空天姬大鱼最大区间非撒饵1",  
+             处理非撒饵竿时(空天姬大鱼最大区间非撒饵1, 空天姬大鱼最大区间1));  
+    设置标量("空天姬大鱼最小区间非撒饵2",  
+             处理非撒饵竿时(空天姬大鱼最小区间非撒饵2, 空天姬大鱼最小区间2));  
+    设置标量("空天姬大鱼最大区间非撒饵2",  
+             处理非撒饵竿时(空天姬大鱼最大区间非撒饵2, 空天姬大鱼最大区间2));  
+    设置标量("空天姬大鱼最小区间非撒饵3",  
+             处理非撒饵竿时(空天姬大鱼最小区间非撒饵3, 空天姬大鱼最小区间3));  
+    设置标量("空天姬大鱼最大区间非撒饵3",  
+             处理非撒饵竿时(空天姬大鱼最大区间非撒饵3, 空天姬大鱼最大区间3));  
+    设置标量("空天姬大鱼最小区间非撒饵4",  
+             处理非撒饵竿时(空天姬大鱼最小区间非撒饵4, 空天姬大鱼最小区间4));  
+    设置标量("空天姬大鱼最大区间非撒饵4",  
+             处理非撒饵竿时(空天姬大鱼最大区间非撒饵4, 空天姬大鱼最大区间4));  
+  
+    设置标量("空天姬拍竿型", 处理竿型(空天姬拍竿型));  
+    设置标量("空天姬大鱼额外竿型1", 处理竿型(空天姬大鱼额外竿型1));  
+    设置标量("空天姬大鱼竿型1", 处理竿型(空天姬大鱼竿型1));  
+    设置标量("空天姬大鱼额外竿型2", 处理竿型(空天姬大鱼额外竿型2));  
+    设置标量("空天姬大鱼竿型2", 处理竿型(空天姬大鱼竿型2));  
+    设置标量("空天姬大鱼额外竿型3", 处理竿型(空天姬大鱼额外竿型3));  
+    设置标量("空天姬大鱼竿型3", 处理竿型(空天姬大鱼竿型3));  
+    设置标量("空天姬大鱼额外竿型4", 处理竿型(空天姬大鱼额外竿型4));  
+    设置标量("空天姬大鱼竿型4", 处理竿型(空天姬大鱼竿型4));  
+  
+    设置标量("空天姬大鱼技巧提钩1", 处理技巧提钩(空天姬大鱼技巧提钩1));  
+    设置标量("空天姬大鱼技巧提钩2", 处理技巧提钩(空天姬大鱼技巧提钩2));  
+    设置标量("空天姬大鱼技巧提钩3", 处理技巧提钩(空天姬大鱼技巧提钩3));  
+    设置标量("空天姬大鱼技巧提钩4", 处理技巧提钩(空天姬大鱼技巧提钩4));  
+    设置标量("空天姬大鱼技巧提钩5", 处理技巧提钩(空天姬大鱼技巧提钩5));  
+    设置标量("空天姬专一多提", 处理技巧提钩(空天姬专一多提));  
+  
+    设置标量("空天姬拍目标", 处理目标("空天姬拍目标", 空天姬拍目标));  
+    设置标量("空天姬大鱼目标1", 处理目标("空天姬大鱼目标1", 空天姬大鱼目标1));  
+    设置标量("空天姬大鱼目标2", 处理目标("空天姬大鱼目标2", 空天姬大鱼目标2));  
+    设置标量("空天姬大鱼目标3", 处理目标("空天姬大鱼目标3", 空天姬大鱼目标3));  
+    设置标量("空天姬专一目标", 处理目标("空天姬专一目标", 空天姬专一目标));  
+    设置标量("空天姬目标", 处理目标("空天姬目标", 空天姬目标));  
+  
+    设置标量("空天姬大鱼鱼篓1", 处理目标("空天姬大鱼鱼篓1", 空天姬大鱼鱼篓1));  
+    设置标量("空天姬大鱼鱼篓2", 处理目标("空天姬大鱼鱼篓2", 空天姬大鱼鱼篓2));  
+    设置标量("空天姬大鱼鱼篓3", 处理目标("空天姬大鱼鱼篓3", 空天姬大鱼鱼篓3));  
+  
+    if (!string.IsNullOrEmpty(空天姬计数目标1)) {  
+      处理目标表格();  
+    }  
+  
+    设置标量("空天姬参数检查", 错误信息.ToString());  
+  
+    if (!string.IsNullOrEmpty(空天姬目标)) {  
+      处理手法();  
+    }  
+  
+    // 处理撒饵钓竿的时间计算  
+    string 处理撒饵竿时(string 撒饵, string 非撒饵) {  
+      // 尝试将"撒饵"参数解析为double数值  
+      if (double.TryParse(撒饵, out double 撒饵转换)) {  
+        double d;  
+  
+        // 检查非撒饵参数是否有有效值（能解析且不为0）  
+        if (double.TryParse(非撒饵, out double 非撒饵时间) && 非撒饵时间 != 0) {  
+          // 当非撒饵有有效值时，直接使用撒饵转换值  
+          d = 撒饵转换;  
+        } else {  
+          // 当非撒饵无效时，将撒饵值乘以0.6（60%）并四舍五入保留1位小数  
+          d = Math.Round(撒饵转换 * 0.6, 1);  
+        }  
+  
+        // 最终值加上延迟时间（全局变量）  
+        d += 延迟时间;  
+  
+        // 返回计算结果的字符串表示  
+        return d.ToString();  
+      }  
+  
+      // 解析失败时返回空字符串  
+      return "";  
+    }  
+  
+    // 处理非撒饵钓竿的时间计算  
+    string 处理非撒饵竿时(string 非撒饵, string 撒饵) {  
+      // 尝试将"撒饵"参数解析为double数值（注意参数顺序）  
+      if (double.TryParse(撒饵, out double 撒饵时间)) {  
+        double d;  
+  
+        // 检查非撒饵参数是否有有效值（能解析且不为0）  
+        if (double.TryParse(非撒饵, out double 非撒饵时间) && 非撒饵时间 != 0) {  
+          // 当非撒饵有效时，直接使用非撒饵时间值  
+          d = 非撒饵时间;  
+        } else {  
+          // 当非撒饵无效时，回退使用撒饵时间值  
+          d = 撒饵时间;  
+        }  
+  
+        // 最终值加上延迟时间（全局变量）  
+        d += 延迟时间;  
+  
+        // 返回计算结果的字符串表示  
+        return d.ToString();  
+      }  
+  
+      // 解析失败时返回空字符串  
+      return "";  
+    }  
+  
+    string 处理竿型(string h) {  
+      if (string.IsNullOrEmpty(h)) {  
+        return "";  
+      }  
+  
+      // 处理“全部”或“all”的情况  
+      // 等效于 ！+！！+！！！  
+      // 表示目标竿是任何竿轻竿、中竿和鱼王竿  
+      if (h == "全部" || h.Equals("all", StringComparison.OrdinalIgnoreCase)) {  
+        return "123";  
+      }  
+  
+      // 下面这部分用来把叹号处理成数字  
+      // 例如 ！+！！ → 12  
+      string[] _h = h.Split('+');  
+  
+      // 检查每个部分是否仅包含'!'或'！'  
+      bool 是否有效 = _h.All(c => c.All(ch => ch == '!' || ch == '！'));  
+  
+      if (是否有效) {  
+        // 将每个部分的长度拼接为字符串  
+        return string.Concat(_h.Select(c => c.Length.ToString()));  
+      }  
+  
+      return "";  
+    }  
+  
+    string 处理技巧提钩(string h) {  
+      return h switch {  
+        "精准" => "1",  
+        "强力" => "2",  
+        "三重" or "三提" => "3",  
+        "双重" or "双提" => "4",  
+        "华丽" or "宇宙" or "星宇" => "5",  
+        _ => "",  // 未匹配任何规则  
+      };  
+    }  
+  
+    void 处理目标表格() {  
+      VariableTable 已有表格 = GetTableVariable(false, "空天姬目标");  
+  
+      // 使用匿名类型简化表格创建  
+      DataTable 表格 = new();  
+      表格.Columns.AddRange(new[] {  
+        new DataColumn("指定数量", typeof(string)),  
+        new DataColumn("鱼名", typeof(string)),  
+        new DataColumn("现有数量", typeof(string)),  
+      });  
+  
+      表格.Rows.Add(空天姬目标计数1,  
+                    处理目标("空天姬计数目标1", 空天姬计数目标1));  
+      表格.Rows.Add(空天姬目标计数2,  
+                    处理目标("空天姬计数目标2", 空天姬计数目标2));  
+      表格.Rows.Add(空天姬目标计数3,  
+                    处理目标("空天姬计数目标3", 空天姬计数目标3));  
+  
+      VariableTable 变量表格 = 转换表格(表格);  
+  
+      if (!表格内容一致(已有表格, 变量表格)) {  
+        foreach (DataRow row in 表格.Rows) row[2] = "0";  
+        VariableTable 处理后表格 = 转换表格(表格);  
+        SetTableVariable(false, "空天姬目标", 处理后表格);  
+      }  
+    }  
+  
+    VariableTable 转换表格(DataTable 表格) {  
+      return new VariableTable {  
+        Rows =  
+            表格.Rows.Cast<DataRow>()  
+                .Select(row => new VariableTable.VariableTableRow {  
+                  Values = row.ItemArray  
+                               .Select(item => (Variable) new VariableScalar {  
+                                 Value = item.ToString()  
+                               })  // 显式类型转换  
+                               .ToList(),  
+                })  
+                .ToList(),  
+      };  
+    }  
+  
+    bool 表格内容一致(VariableTable 已有表格, VariableTable 新表格) {  
+      // 空表检查  
+      if (已有表格?.Rows?.Any() != true)  
+        return false;  
+  
+      // 双条件合并  
+      return 已有表格.Rows.Count == 新表格.Rows.Count &&  
+             已有表格.Rows  
+                 .Zip(新表格.Rows,  
+                      (r1, r2) =>  
+                          r1.Values[0].ToString() == r2.Values[0].ToString() &&  
+                          r1.Values[1].ToString() == r2.Values[1].ToString())  
+                 .All(x => x);  
+    }  
+  
+    string 处理目标(string 参数a, string 参数b) {  
+      if (string.IsNullOrEmpty(参数b))  
+        return "";  
+  
+      if (参数b == "《" || 参数b == "<") {  
+        return "《";  
+      }  
+  
+      // 定义关键词数组  
+      string[] 手法词组 = {  
+        "不撒饵", "收藏", "攒鱼计", "套娃",   "知识", "引诱", "重随",  
+        "鱼眼",   "鱼影", "钓组",   "不收集", "多提", "回收",  
+      };  
+  
+      var 匹配 = 正则提取.Match(参数b);  
+      var 目标 = 匹配.Success ? 匹配.Groups[1].Value : 参数b;  
+  
+      if (手法词组.Any(k => 目标.Contains(k))) {  
+        return 目标;  
+      }  
+  
+      if (目标.Equals("任何", StringComparison.OrdinalIgnoreCase) ||  
+          目标.Equals("any", StringComparison.OrdinalIgnoreCase)) {  
+        return (正则鱼名否定符.Match(参数b).Success ? "?" : "") + "|any|";  
+      } else if (目标.Equals("拍", StringComparison.OrdinalIgnoreCase) ||  
+                 目标.Equals("占位", StringComparison.OrdinalIgnoreCase))  
+        return "?|any|";  
+  
+      string[] 部分 = 目标.Split('、');  
+      List<string> 结果列表 = new();  
+  
+      foreach (string 部分值 in 部分) {  
+        if (int.TryParse(部分值, out int 数字)) {  
+          if (空天姬钓饵ID.Values.Any(值 => 值.ToString() == 数字.ToString()) ||  
+              空天姬非水产品ID.Values.Any(值 => 值.ToString() ==  
+                                                数字.ToString())) {  
+            结果列表.Add(数字.ToString());  
+          } else {  
+            错误信息.AppendLine(获取翻译("鱼名错误提示1")  
+                                    .Replace("{参数a}", 参数a)  
+                                    .Replace("{参数b}", 参数b)  
+                                    .Replace("{数字}", 数字.ToString()));  
+            return "";  
+          }  
+        } else {  
+          int 索引 = 空天姬钓饵名.IndexOf(部分值);  
+          // RealPlugin.plug.InvokeNamedCallback("command",  $"/e  
+          // {单语言空间.ToString()}");  
+          if (索引 > 0) {  
+            if (索引 > 单语言空间 && 索引 < 单语言空间乘二) {  
+              索引 -= 单语言空间;  
+            } else if (索引 > 单语言空间乘二) {  
+              索引 -= 单语言空间乘二;  
+            }  
+  
+            Variable 值 = 空天姬钓饵ID.Peek(索引);  
+            结果列表.Add(值.ToString());  
+          } else {  
+            索引 = 空天姬非水产品名.IndexOf(部分值);  
+            if (索引 > 0) {  
+              if (索引 > 非水产品空间 && 索引 < 非水产品空间乘二) {  
+                索引 -= 非水产品空间;  
+              } else if (索引 > 非水产品空间乘二) {  
+                索引 -= 非水产品空间乘二;  
+              }  
+  
+              Variable 值 = 空天姬非水产品ID.Peek(索引);  
+              结果列表.Add(值.ToString());  
+            } else {  
+              错误信息.AppendLine(获取翻译("鱼名错误提示2")  
+                                      .Replace("{参数a}", 参数a)  
+                                      .Replace("{参数b}", 参数b)  
+                                      .Replace("{部分值}", 部分值));  
+              return "";  
+            }  
+          }  
+        }  
+      }  
+  
+      return (正则鱼名否定符.Match(参数b).Success ? "?" : "") +  
+             $"|{string.Join("|", 结果列表)}|";  
+    }  
+  
+    void 处理手法() {  
+      foreach (var 映射 in 关键字映射) {  
+        if (空天姬目标.Contains(映射.Key)) {  
+          设置标量(映射.Value, "1");  
+        }  
+      }  
+    }  
+  
+    void 设置标量(string n, string v) {  
+      if (string.IsNullOrEmpty(v)) {  
+        return;  
+      } else {  
+        SetScalarVariable(false, n, v);  
+      }  
+    }  
+  }  
+}  
+```  
+  
+  
 ## 抛竿前动作的依赖  
 按触发器动作顺序  
 ### 匹配游动饵目标  
@@ -938,7 +2291,6 @@ private int 计算专一所需采集力()
   
 ## 抛竿前技能使用  
 在推完技能列表后，会触发一个循环的触发器。  
-以下逻辑为ai转换，作了一些注释解释。  
 ```csharp  
 async Task 使用技能()  
 {  
