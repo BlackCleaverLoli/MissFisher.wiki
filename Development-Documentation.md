@@ -1,5 +1,37 @@
 # 空天姬开发技术文档  
   
+## 采集力管理  
+采集力管理需要将1个有效抛竿循环消耗的采集力计算在内，预判所需采集力总量，据此决定回复采集力的技能/道具使用策略。  
+  
+**有效抛竿循环**：准备技能→抛竿|以小钓大→(不)使用引诱→提钩|歇竿  
+（在trn中仅在提钩时判定精准/强力提钩的采集力消耗）  
+  
+### 技能消耗优先级层级  
+0. **以小钓大II**  
+1. 大鱼猎手、耐心  
+2. 专一垂钓、多提（含关键词"多提"时的双/三重提钩消耗）  
+3. 熟练妙招、引诱（雄心/谦逊之饵）  
+4. 拍水  
+5. 撒饵  
+  
+### 采集力补充规则  
+- 优先使用强心剂，其次消耗鱼计启用**沙利亚克的恩宠**（下称恩宠）  
+  - 海钓场景例外  
+  
+  
+### 鱼计管理  
+#### 特殊场景优化  
+- **需要以小钓大**：优先确保熟练渔技可用  
+- **需要大鱼知识**：同上优化逻辑  
+- **trn的策略**：此类场景禁用恩宠  
+  - 优化方向：前文中0~2优先级技能因采集力不足而不可用时，允许消耗鱼计来补充采集力  
+  
+#### 鱼计供给优先级  
+0. 熟练渔技  
+1. 大鱼的知识  
+2. 恩宠  
+  
+  
 ## 术语及变量解释  
   
 ### 渔获  
@@ -31,7 +63,7 @@
 约定如下：  
 假设当前钓法阶段是1，在下文将使用这样的措辞：  
 存在远1阶段的目标竿型（因为存在 `当前钓法阶段 + 1` 阶段 的目标竿型 `！！`）  
-这样的叙述在本文的条件判断中写为   
+这样的叙述在本文的条件判断中写为  
 ```csharp  
 bool 存在远1阶段的目标竿型 = 存在预设参数("竿型", 当前钓法阶段 + 1);  
 ```  
@@ -108,7 +140,7 @@ string 前置类型ID转前置类型文本(int id)
     void 确定计数模式类型()  
     {  
         // 优先存在阶段参数的情况  
-        if (是否优先使用模式一())   
+        if (是否优先使用模式一())  
         {  
             计数模式类型 = 1;  
             return;  
@@ -175,7 +207,7 @@ string 前置类型ID转前置类型文本(int id)
                        游动饵数量 < 3 && // 防溢出  
                        玩家等级 >= 91 // 熟练妙招的学习等级  
                    ) ||  
-                   !以小钓大亮起   
+                   !以小钓大亮起  
                ); // 未学习熟练妙招时，目的是保护已经持有的可以小钓大的鱼  
     }  
     ```  
@@ -366,7 +398,7 @@ async Task 空天姬初始化处理(string param, string type)
   
     private bool 是否需要清除目标表()  
     {  
-        return ( !处于海钓区域 && 存在参数计数目标1) ||   
+        return ( !处于海钓区域 && 存在参数计数目标1) ||  
             海钓模式类型 == 2 ; // 蓝鱼模式  
     }  
   
@@ -720,14 +752,14 @@ async Task 空天姬初始化处理(string param, string type)
         }  
     }  
   
-    private bool 是否满足拍水触发条件()   
+    private bool 是否满足拍水触发条件()  
     {  
-    return 存在参数拍目标 &&   
-    !处在海钓模式 &&   
-    !窗口期内 &&   
+    return 存在参数拍目标 &&  
+    !处在海钓模式 &&  
+    !窗口期内 &&  
     !处在饵鱼模式 &&  
     计数模式类型 != 2 &&  
-    (!持有状态拍击水面 || 鱼计 < 8) &&   
+    (!持有状态拍击水面 || 鱼计 < 8) &&  
     !存在参数竿型2  
     }  
   
@@ -745,8 +777,8 @@ async Task 空天姬初始化处理(string param, string type)
         return !处于海钓模式 && // 非海钓模式  
                处于饵鱼模式 && // 处于饵鱼模式  
                计数模式类型 != 2 && // 非计数模式2  
-               存在窗口期参数 &&   
-               !处于窗口期 &&   
+               存在窗口期参数 &&  
+               !处于窗口期 &&  
                是否满足以小钓大或鱼篓条件(); // 满足以小钓大或鱼篓条件  
     }  
   
@@ -810,7 +842,7 @@ async Task 空天姬初始化处理(string param, string type)
     // Action 69: 启用海钓推送动作触发器  
     public void EnableSeaFishingActionPushTrigger()  
     {  
-        if (处在海钓模式)   
+        if (处在海钓模式)  
         {  
             EnableTrigger("a718b032-bfe9-4a70-a421-237f70f346b1"); // Trigger: 1.1 推送海钓动作  
         }  
@@ -945,7 +977,7 @@ async Task 空天姬初始化处理(string param, string type)
     // 一个防御性的动作，当存在参数鱼识参数 && 持有状态捕鱼人之识 && 不处于鱼识模式时，触发进入鱼识模式的动作，切换到鱼识钓法  
     public void LogAndTriggerFishKnowledge()  
     {  
-        if (持有状态捕鱼人之识 && !处于鱼识模式 && 存在参数鱼识参数)   
+        if (持有状态捕鱼人之识 && !处于鱼识模式 && 存在参数鱼识参数)  
         {  
             触发("94c20c52-5a2f-4812-853c-bc973a701cb8", "123456789112345StatusAdd 1A:238:1:1:{玩家ID}"); // Trigger: 模式：鱼识  
         }  
@@ -959,7 +991,7 @@ async Task 空天姬初始化处理(string param, string type)
     // 当 持有状态拍击水面，不处于拍水后模式，存在参数拍水后预设 时，触发进入拍水后模式的动作，切换到拍水后钓法  
     public void LogAndTriggerSurfaceSlapPreset()  
     {  
-        if (持有状态拍击水面 && !处于拍水后模式 && 存在参数拍水后预设)   
+        if (持有状态拍击水面 && !处于拍水后模式 && 存在参数拍水后预设)  
         {  
             触发("cd1744a7-bfc7-4c4f-a3f4-59fd5f5a5b6d", "123456789112345StatusAdd 1A:70B:1:1:{玩家ID}"); // Trigger: 模式：拍水预设  
         }  
@@ -984,16 +1016,16 @@ async Task 空天姬初始化处理(string param, string type)
   
     private bool 是否满足执行日志条件()  
     {  
-        return 是否满足推送动作条件() &&   
+        return 是否满足推送动作条件() &&  
                !存在参数钓饵 && // 这部分是因为抛竿前要换饵，下面几个判断执行的部分会在换饵组件重复使用  
-               !处于海钓模式 &&   
-               !存在手法修饰词鱼眼;   
+               !处于海钓模式 &&  
+               !存在手法修饰词鱼眼;  
     }  
   
     // Action 88: 进入海钓分支，触发推送抛竿前技能触发器  
     public void LogSeaFishingExecution()  
     {  
-        if (!存在参数钓饵 && 控制海钓模式() == "true")   
+        if (!存在参数钓饵 && 控制海钓模式() == "true")  
         {  
             Log("空天姬海钓执行", true);  
         }  
@@ -1010,14 +1042,14 @@ async Task 空天姬初始化处理(string param, string type)
   
     private bool 是否满足拍水启动条件()  
     {  
-        return !处于窗口期内  &&      
-               存在参数拍目标 &&   
-               !处于海钓模式 &&   
-               !处于饵鱼模式 &&   
+        return !处于窗口期内  &&  
+               存在参数拍目标 &&  
+               !处于海钓模式 &&  
+               !处于饵鱼模式 &&  
                !存在参数钓饵 && // 这部分是因为抛竿前要换饵，可优化  
-               计数模式类型 != 2 &&   
-               (!持有状态拍击水面 || 空天姬控制鱼计 < 9) &&   
-               !存在参数竿型2;   
+               计数模式类型 != 2 &&  
+               (!持有状态拍击水面 || 空天姬控制鱼计 < 9) &&  
+               !存在参数竿型2;  
     }  
   
     // Action 90: 进入预饵鱼分支  
@@ -1031,11 +1063,11 @@ async Task 空天姬初始化处理(string param, string type)
   
     private bool 是否满足饵鱼启动条件()  
     {  
-        return !处于窗口期内  &&     
-               !处于海钓模式 &&   
-               处于饵鱼模式 &&   
+        return !处于窗口期内  &&  
+               !处于海钓模式 &&  
+               处于饵鱼模式 &&  
                !存在参数钓饵 && // 这部分是因为抛竿前要换饵，可优化  
-               计数模式类型 != 2 &&   
+               计数模式类型 != 2 &&  
                 (!以小钓大亮起 || (已有的游动饵 < 3 && 玩家等级 >= 91))  
     }  
   
@@ -1051,15 +1083,15 @@ async Task 空天姬初始化处理(string param, string type)
     private bool 是否满足鱼眼启动条件()  
     {  
         return !存在参数钓饵 && // 这部分是因为抛竿前要换饵，可优化  
-               !处于海钓模式 &&   
-               存在手法修饰词鱼眼 &&   
-               处于天气窗口期内 &&   
+               !处于海钓模式 &&  
+               存在手法修饰词鱼眼 &&  
+               处于天气窗口期内 &&  
     }  
   
     // Action 92: 进行换饵  
     public void LogBaitStart()  
     {  
-        if (存在参数钓饵 && 提供的钓饵名存在于钓饵表中)   
+        if (存在参数钓饵 && 提供的钓饵名存在于钓饵表中)  
         {  
             Log("空天姬钓饵启动", true);  
         }  
@@ -1069,68 +1101,68 @@ async Task 空天姬初始化处理(string param, string type)
   
     // Action 93: 发送更换钓饵消息  
     if (  
-        空天姬钓饵 != "" &&  
-        空天姬釣饵名.IndexOf(空天姬钓鱼)  
+        空天姬钓饵 != "" && // <ConditionSingle ExpressionL="${expression}" ConditionType="StringNotEqualCase" />  
+        空天姬釣饵名.IndexOf(空天姬钓鱼) // <ConditionSingle ExpressionL="${expression}" ExpressionR="0" ConditionType="NumericNotEqual" />  
     )  
     {  
-        Command($"/e ${KTJGetTranslation("消息开始更换钓饵", 空天姬配置["界面语言"].ToInt32())}");  
+        Command($"/e ${KTJGetTranslation("消息开始更换钓饵", 空天姬配置["界面语言"].ToInt32())}"); // <Action OrderNumber="93" NamedCallbackName="command" NamedCallbackParam="..." TriggerText="..." />  
     }  
   
     // Action 94: 静音系统音效  
     if (  
-        !鱼识模式() &&  
-        空天姬釣饵 == "" &&  
-        空天姬配置["关闭系统音"] == "1" &&  
-        空天姬控制系统音I != "0" &&  
-        !拍水模式()  
+        !鱼识模式() && // <ConditionSingle ExpressionL="${ev:空天姬鱼识模式}" ExpressionR="0" ConditionType="StringEqualCase" />  
+        空天姬釣饵 == "" && // <ConditionSingle ExpressionL="${空天姬釣饵}" ExpressionR="" ConditionType="StringEqualCase" />  
+        空天姬配置["关闭系统音"] == "1" && // <ConditionSingle ExpressionL="${pd:空天姬配置[关闭系统音]}" ExpressionR="1" ConditionType="StringEqualCase" />  
+        空天姬控制系统音I != "0" && // <ConditionSingle ExpressionL="${v:空天姬控制系统音I}" ExpressionR="0" ConditionType="StringNotEqualCase" />  
+        !拍水模式() // <ConditionSingle ExpressionL="${ev:空天姬拍水模式}" ExpressionR="0" ConditionType="StringEqualCase" />  
     )  
     {  
-        await Task.Delay(300);  
-        Command("/systemsounds 0");  
+        await Task.Delay(300); // <Action OrderNumber="94" ExecutionDelayExpression="300" />  
+        Command("/systemsounds 0"); // <Action OrderNumber="94" NamedCallbackName="command" NamedCallbackParam="/systemsounds 0" TriggerText="..." />  
     }  
   
     // Action 95: 发送单天气提示  
-    if (空天姬天气 != "" && 空天姬最大ET.ToString() == "")  
+    if (空天姬天气 != "" && 空天姬最大ET.ToString() == "") // <ConditionSingle ExpressionL="${v:空天姬天气}" ConditionType="StringNotEqualCase" /><ConditionSingle ExpressionL="${空天姬最大ET}" ExpressionR="" ConditionType="StringEqualCase" />  
     {  
-        Command($"/e {KTJGetTranslation("消息单天气提示", 空天姬配置["界面语言"].ToInt())}");  
+        Command($"/e {KTJGetTranslation("消息单天气提示", 空天姬配置["界面语言"].ToInt())}"); // <Action OrderNumber="95" NamedCallbackName="command" NamedCallbackParam="..." />  
     }  
   
     // Action 96: 发送切换内层预设消息  
-    if (阶段模式())  
+    if (阶段模式()) // <ConditionSingle ExpressionL="${ev:空天姬阶段模式}" ExpressionR="1" ConditionType="StringEqualCase" />  
     {  
-        Command($"/e {KTJGetTranslationByIndex("消息切换内层预设", 空天姬配置["界面语言"].ToInt())}");  
+        Command($"/e {KTJGetTranslationByIndex("消息切换内层预设", 空天姬配置["界面语言"].ToInt())}"); // <Action OrderNumber="96" NamedCallbackName="command" NamedCallbackParam="/e ${storage:KTJGetTranslationByIndex(消息切换内层预设,${pd:空天姬配置[界面语言]})}" />  
     }  
   
     // Action 97: 发送鱼识参数消息  
-    if (鱼识参数())  
+    if (鱼识参数()) // <ConditionSingle ExpressionL="${ev:空天姬鱼识参数}" ExpressionR="1" ConditionType="StringEqualCase" />  
     {  
-        Command($"/e {KTJGetTranslationByIndex("消息鱼识参数", 空天姬配置["界面语言"].ToInt())}");  
+        Command($"/e {KTJGetTranslationByIndex("消息鱼识参数", 空天姬配置["界面语言"].ToInt())}"); // <Action OrderNumber="97" NamedCallbackName="command" NamedCallbackParam="/e ${storage:KTJGetTranslationByIndex(消息鱼识参数,${pd:空天姬配置[界面语言]})}" />  
     }  
   
     // Action 98: 发送参数消息  
     if (  
-        空天姬参数不播报 != "1" &&  
-        !鱼识模式() &&  
-        控制海钓模式 != "1" &&  
-        !鱼眼模式() &&  
-        !拍水模式() &&  
-        空岛模式 != "1"  
+        空天姬参数不播报 != "1" && // <ConditionSingle ExpressionL="${v:空天姬参数不播报}" ExpressionR="1" ConditionType="StringNotEqualCase" />  
+        !鱼识模式() && // <ConditionSingle ExpressionL="${ev:空天姬鱼识模式}" ExpressionR="0" ConditionType="StringEqualCase" />  
+        控制海钓模式 != "1" && // <ConditionSingle ExpressionL="${v:空天姬控制海钓模式}" ExpressionR="1" ConditionType="NumericNotEqual" />  
+        !鱼眼模式() && // <ConditionSingle ExpressionL="${ev:空天姬鱼眼模式}" ExpressionR="0" ConditionType="StringEqualCase" />  
+        !拍水模式() && // <ConditionSingle ExpressionL="${ev:空天姬拍水模式}" ExpressionR="0" ConditionType="StringEqualCase" />  
+        空岛模式 != "1" // <ConditionSingle ExpressionL="${ev:空天姬空岛模式}" ExpressionR="1" ConditionType="NumericNotEqual" />  
     )  
     {  
-        Command($"/e {KTJGetTranslationByIndex($"消息参数{空天姬参数}", 空天姬配置["界面语言"].ToInt())}");  
+        Command($"/e {KTJGetTranslationByIndex($"消息参数{空天姬参数}", 空天姬配置["界面语言"].ToInt())}"); // <Action OrderNumber="98" NamedCallbackName="command" NamedCallbackParam="/e ${storage:KTJGetTranslationByIndex(消息参数${v:空天姬参数},${pd:空天姬配置[界面语言]})}" />  
     }  
   
     // Action 99: 发送目标消息  
     if (  
-        空天姬目标 != "" &&  
-        !鱼识模式() &&  
-        控制海钓模式 != "1" &&  
-        !鱼眼模式() &&  
-        !拍水模式() &&  
-        空岛模式 != "1"  
+        空天姬目标 != "" && // <ConditionSingle ExpressionL="${空天姬目标}" ConditionType="StringNotEqualCase" />  
+        !鱼识模式() && // <ConditionSingle ExpressionL="${ev:空天姬鱼识模式}" ExpressionR="0" ConditionType="StringEqualCase" />  
+        控制海钓模式 != "1" && // <ConditionSingle ExpressionL="${v:空天姬控制海钓模式}" ExpressionR="1" ConditionType="NumericNotEqual" />  
+        !鱼眼模式() && // <ConditionSingle ExpressionL="${ev:空天姬鱼眼模式}" ExpressionR="0" ConditionType="StringEqualCase" />  
+        !拍水模式() && // <ConditionSingle ExpressionL="${ev:空天姬拍水模式}" ExpressionR="0" ConditionType="StringEqualCase" />  
+        空岛模式 != "1" // <ConditionSingle ExpressionL="${ev:空天姬空岛模式}" ExpressionR="1" ConditionType="NumericNotEqual" />  
     )  
     {  
-        Command($"/e {KTJGetTranslationByIndex($"消息目标{空天姬目标}", 空天姬配置["界面语言"].ToInt())}");  
+        Command($"/e {KTJGetTranslationByIndex($"消息目标{空天姬目标}", 空天姬配置["界面语言"].ToInt())}"); // <Action OrderNumber="99" NamedCallbackName="command" NamedCallbackParam="/e ${storage:KTJGetTranslationByIndex(消息目标${空天姬目标},${pd:空天姬配置[界面语言]})}" />  
     }  
   
     // Action 100: 发送预设备注消息  
@@ -1138,148 +1170,148 @@ async Task 空天姬初始化处理(string param, string type)
   
     // Action 101: 发送计数目标消息  
     if (  
-        计数目标1 != "" &&  
-        !鱼识模式() &&  
-        控制海钓模式 != "1" &&  
-        !鱼眼模式() &&  
-        !拍水模式() &&  
-        空岛模式 != "1"  
+        计数目标1 != "" && // <ConditionSingle ExpressionL="${空天姬计数目标1}" ConditionType="StringNotEqualCase" />  
+        !鱼识模式() && // <ConditionSingle ExpressionL="${ev:空天姬鱼识模式}" ExpressionR="0" ConditionType="StringEqualCase" />  
+        控制海钓模式 != "1" && // <ConditionSingle ExpressionL="${v:空天姬控制海钓模式}" ExpressionR="1" ConditionType="NumericNotEqual" />  
+        !鱼眼模式() && // <ConditionSingle ExpressionL="${ev:空天姬鱼眼模式}" ExpressionR="0" ConditionType="StringEqualCase" />  
+        !拍水模式() && // <ConditionSingle ExpressionL="${ev:空天姬拍水模式}" ExpressionR="0" ConditionType="StringEqualCase" />  
+        空岛模式 != "1" // <ConditionSingle ExpressionL="${ev:空天姬空岛模式}" ExpressionR="1" ConditionType="NumericNotEqual" />  
     )  
     {  
-        Command($"/e {KTJGetTranslationByIndex($"消息计数目标{计数目标1}", 空天姬配置["界面语言"].ToInt())}");  
+        Command($"/e {KTJGetTranslationByIndex($"消息计数目标{计数目标1}", 空天姬配置["界面语言"].ToInt())}"); // <Action OrderNumber="101" NamedCallbackName="command" NamedCallbackParam="/e ${storage:KTJGetTranslationByIndex(消息计数目标${v:空天姬计数目标1},${pd:空天姬配置[界面语言]})}" />  
     }  
   
     // Action 102: 发送天气消息  
     if (  
-        空天姬天气 != "" &&  
-        !鱼识模式() &&  
-        控制海釣模式 != "1" &&  
-        !魚眼模式() &&  
-        !拍水模式() &&  
-        空岛模式 != "1"  
+        空天姬天气 != "" && // <ConditionSingle ExpressionL="${空天姬天气}" ConditionType="StringNotEqualCase" />  
+        !鱼识模式() && // <ConditionSingle ExpressionL="${ev:空天姬鱼識模式}" ExpressionR="0" ConditionType="StringEqualCase" />  
+        控制海釣模式 != "1" && // <ConditionSingle ExpressionL="${v:空天姬控制海釣模式}" ExpressionR="1" ConditionType="NumericNotEqual" />  
+        !魚眼模式() && // <ConditionSingle ExpressionL="${ev:空天姬魚眼模式}" ExpressionR="0" ConditionType="StringEqualCase" />  
+        !拍水模式() && // <ConditionSingle ExpressionL="${ev:空天姬拍水模式}" ExpressionR="0" ConditionType="StringEqualCase" />  
+        空岛模式 != "1" // <ConditionSingle ExpressionL="${ev:空天姬空岛模式}" ExpressionR="1" ConditionType="NumericNotEqual" />  
     )  
     {  
-        Command($"/e {KTJGetTranslationByIndex($"消息天气{空天姬天气}", 空天姬配置["界面语言"].ToInt())}");  
+        Command($"/e {KTJGetTranslationByIndex($"消息天气{空天姬天气}", 空天姬配置["界面语言"].ToInt())}"); // <Action OrderNumber="102" NamedCallbackName="command" NamedCallbackParam="/e ${storage:KTJGetTranslationByIndex(消息天气${v:空天姬天气},${pd:空天姬配置[界面语言]})}" />  
     }  
   
     // Action 103: 发送ET消息  
     if (  
-        空天姬最小ET.ToString() != "" &&  
-        !鱼识模式() &&  
-        控制海釣模式 != "1" &&  
-        !魚眼模式() &&  
-        !拍水模式() &&  
-        空岛模式 != "1"  
+        空天姬最小ET.ToString() != "" && // <ConditionSingle ExpressionL="${空天姬最小ET}" ConditionType="StringNotEqualCase" />  
+        !鱼识模式() && // <ConditionSingle ExpressionL="${ev:空天姬魚識模式}" ExpressionR="0" ConditionType="StringEqualCase" />  
+        控制海釣模式 != "1" && // <ConditionSingle ExpressionL="${v:空天姬控制海釣模式}" ExpressionR="1" ConditionType="NumericNotEqual" />  
+        !魚眼模式() && // <ConditionSingle ExpressionL="${ev:空天姬魚眼模式}" ExpressionR="0" ConditionType="StringEqualCase" />  
+        !拍水模式() && // <ConditionSingle ExpressionL="${ev:空天姬拍水模式}" ExpressionR="0" ConditionType="StringEqualCase" />  
+        空岛模式 != "1" // <ConditionSingle ExpressionL="${ev:空天姬空岛模式}" ExpressionR="1" ConditionType="NumericNotEqual" />  
     )  
     {  
-        Command($"/e {KTJGetTranslationByIndex($"消息ET{空天姬最小ET}", 空天姬配置["界面语言"].ToInt())}");  
+        Command($"/e {KTJGetTranslationByIndex($"消息ET{空天姬最小ET}", 空天姬配置["界面语言"].ToInt())}"); // <Action OrderNumber="103" NamedCallbackName="command" NamedCallbackParam="/e ${storage:KTJGetTranslationByIndex(消息ET${v:空天姬最小ET},${pd:空天姬配置[界面语言]})}" />  
     }  
   
     // Action 104: 发送竿型消息  
     if (  
-        !鱼识模式() &&  
-        控制海釣模式 != "1" &&  
-        !魚眼模式() &&  
-        !拍水模式() &&  
-        空岛模式 != "1"  
+        !鱼识模式() && // <ConditionSingle ExpressionL="${ev:空天姬魚識模式}" ExpressionR="0" ConditionType="StringEqualCase" />  
+        控制海釣模式 != "1" && // <ConditionSingle ExpressionL="${v:空天姬控制海釣模式}" ExpressionR="1" ConditionType="NumericNotEqual" />  
+        !魚眼模式() && // <ConditionSingle ExpressionL="${ev:空天姬魚眼模式}" ExpressionR="0" ConditionType="StringEqualCase" />  
+        !拍水模式() && // <ConditionSingle ExpressionL="${ev:空天姬拍水模式}" ExpressionR="0" ConditionType="StringEqualCase" />  
+        空岛模式 != "1" // <ConditionSingle ExpressionL="${ev:空天姬空岛模式}" ExpressionR="1" ConditionType="NumericNotEqual" />  
     )  
     {  
-        Command($"/e {KTJGetTranslationByIndex($"消息竿型{type}", 空天姬配置["界面语言"].ToInt())}");  
+        Command($"/e {KTJGetTranslationByIndex($"消息竿型{type}", 空天姬配置["界面语言"].ToInt())}"); // <Action OrderNumber="104" NamedCallbackName="command" NamedCallbackParam="/e ${storage:KTJGetTranslationByIndex(消息rodtype${type},${pd:空天姬配置[界面语言]})}" />  
     }  
   
     // Action 105: 发送拍水消息  
     if (  
-        空天姬拍目标 != "" &&  
-        !鱼识模式() &&  
-        控制海釣模式 != "1" &&  
-        !魚眼模式() &&  
-        !拍水模式() &&  
-        空岛模式 != "1"  
+        空天姬拍目标 != "" && // <ConditionSingle ExpressionL="${空天姬拍目标}" ConditionType="StringNotEqualCase" />  
+        !鱼识模式() && // <ConditionSingle ExpressionL="${ev:空天姬魚識模式}" ExpressionR="0" ConditionType="StringEqualCase" />  
+        控制海釣模式 != "1" && // <ConditionSingle ExpressionL="${v:空天姬控制海釣模式}" ExpressionR="1" ConditionType="NumericNotEqual" />  
+        !魚眼模式() && // <ConditionSingle ExpressionL="${ev:空天姬魚眼模式}" ExpressionR="0" ConditionType="StringEqualCase" />  
+        !拍水模式() && // <ConditionSingle ExpressionL="${ev:空天姬拍水模式}" ExpressionR="0" ConditionType="StringEqualCase" />  
+        空岛模式 != "1" // <ConditionSingle ExpressionL="${ev:空天姬空岛模式}" ExpressionR="1" ConditionType="NumericNotEqual" />  
     )  
     {  
-        Command($"/e {KTJGetTranslationByIndex($"消息拍水{空天姬拍目标}", 空天姬配置["界面语言"].ToInt())}");  
+        Command($"/e {KTJGetTranslationByIndex($"消息拍水{空天姬拍目标}", 空天姬配置["界面语言"].ToInt())}"); // <Action OrderNumber="105" NamedCallbackName="command" NamedCallbackParam="/e ${storage:KTJGetTranslationByIndex(消息shotwater${空天姬拍目标},${pd:空天姬配置[界面语言]})}" />  
     }  
   
     // Action 106: 发送鱼篓消息  
     if (  
-        空天姬手法鱼篓 == "1" &&  
-        !鱼识模式() &&  
-        控制海釣模式 != "1" &&  
-        !魚眼模式() &&  
-        !拍水模式() &&  
-        空岛模式 != "1"  
+        空天姬手法鱼篓 == "1" && // <ConditionSingle ExpressionL="${v:空天姬手法鱼篓}" ExpressionR="1" ConditionType="StringEqualCase" />  
+        !鱼识模式() && // <ConditionSingle ExpressionL="${ev:空天姬魚識模式}" ExpressionR="0" ConditionType="StringEqualCase" />  
+        控制海釣模式 != "1" && // <ConditionSingle ExpressionL="${v:空天姬控制海釣模式}" ExpressionR="1" ConditionType="NumericNotEqual" />  
+        !魚眼模式() && // <ConditionSingle ExpressionL="${ev:空天姬魚眼模式}" ExpressionR="0" ConditionType="StringEqualCase" />  
+        !拍水模式() && // <ConditionSingle ExpressionL="${ev:空天姬拍水模式}" ExpressionR="0" ConditionType="StringEqualCase" />  
+        空岛模式 != "1" // <ConditionSingle ExpressionL="${ev:空天姬空岛模式}" ExpressionR="1" ConditionType="NumericNotEqual" />  
     )  
     {  
-        Command($"/e {KTJGetTranslationByIndex("消息鱼篓", 空天姬配置["界面语言"].ToInt())}");  
+        Command($"/e {KTJGetTranslationByIndex("消息鱼篓", 空天姬配置["界面语言"].ToInt())}"); // <Action OrderNumber="106" NamedCallbackName="command" NamedCallbackParam="/e ${storage:KTJGetTranslationByIndex(消息fishbasket,${pd:空天姬配置[界面语言]})}" />  
     }  
   
     // Action 107: 发送多提消息  
     if (  
-        空天姬手法多提 != "" &&  
-        !鱼识模式() &&  
-        控制海釣模式 != "1" &&  
-        !魚眼模式() &&  
-        !拍水模式() &&  
-        空岛模式 != "1"  
+        空天姬手法多提 != "" && // <ConditionSingle ExpressionL="${空天姬手法多提}" ConditionType="StringNotEqualCase" />  
+        !鱼识模式() && // <ConditionSingle ExpressionL="${ev:空天姬魚識模式}" ExpressionR="0" ConditionType="StringEqualCase" />  
+        控制海釣模式 != "1" && // <ConditionSingle ExpressionL="${v:空天姬控制海釣模式}" ExpressionR="1" ConditionType="NumericNotEqual" />  
+        !魚眼模式() && // <ConditionSingle ExpressionL="${ev:空天姬魚眼模式}" ExpressionR="0" ConditionType="StringEqualCase" />  
+        !拍水模式() && // <ConditionSingle ExpressionL="${ev:空天姬拍水模式}" ExpressionR="0" ConditionType="StringEqualCase" />  
+        空岛模式 != "1" // <ConditionSingle ExpressionL="${ev:空天姬空岛模式}" ExpressionR="1" ConditionType="NumericNotEqual" />  
     )  
     {  
-        Command($"/e {KTJGetTranslationByIndex($"消息多提{空天姬手法多提}", 空天姬配置["界面语言"].ToInt())}");  
+        Command($"/e {KTJGetTranslationByIndex($"消息多提{空天姬手法多提}", 空天姬配置["界面语言"].ToInt())}"); // <Action OrderNumber="107" NamedCallbackName="command" NamedCallbackParam="/e ${storage:KTJGetTranslationByIndex(消息multilift${空天姬手法多提},${pd:空天姬配置[界面语言]})}" />  
     }  
   
     // Action 108: 发送钓饵消息  
     if (  
-        空天姬钓饵 != "" &&  
-        !鱼识模式() &&  
-        控制海釣模式 != "1" &&  
-        !魚眼模式() &&  
-        !拍水模式() &&  
-        空岛模式 != "1"  
+        空天姬钓饵 != "" && // <ConditionSingle ExpressionL="${空天姬钓饵}" ConditionType="StringNotEqualCase" />  
+        !鱼识模式() && // <ConditionSingle ExpressionL="${ev:空天姬魚識模式}" ExpressionR="0" ConditionType="StringEqualCase" />  
+        控制海釣模式 != "1" && // <ConditionSingle ExpressionL="${v:空天姬控制海釣模式}" ExpressionR="1" ConditionType="NumericNotEqual" />  
+        !魚眼模式() && // <ConditionSingle ExpressionL="${ev:空天姬魚眼模式}" ExpressionR="0" ConditionType="StringEqualCase" />  
+        !拍水模式() && // <ConditionSingle ExpressionL="${ev:空天姬拍水模式}" ExpressionR="0" ConditionType="StringEqualCase" />  
+        空岛模式 != "1" // <ConditionSingle ExpressionL="${ev:空天姬空岛模式}" ExpressionR="1" ConditionType="NumericNotEqual" />  
     )  
     {  
-        Command($"/e {KTJGetTranslationByIndex($"消息钓饵{空天姬钓饵}", 空天姬配置["界面语言"].ToInt())}");  
+        Command($"/e {KTJGetTranslationByIndex($"消息钓饵{空天姬钓饵}", 空天姬配置["界面语言"].ToInt())}"); // <Action OrderNumber="108" NamedCallbackName="command" NamedCallbackParam="/e ${storage:KTJGetTranslationByIndex(消息bait${空天姬钓饵},${pd:空天姬配置[界面语言]})}" />  
     }  
   
     // Action 109: 发送鱼眼消息  
     if (  
-        空天姬手法鱼眼 == "1" &&  
-        !鱼识模式() &&  
-        控制海釣模式 != "1" &&  
-        !魚眼模式() &&  
-        !拍水模式() &&  
-        空岛模式 != "1"  
+        空天姬手法鱼眼 == "1" && // <ConditionSingle ExpressionL="${v:空天姬手法鱼眼}" ExpressionR="1" ConditionType="StringEqualCase" />  
+        !鱼识模式() && // <ConditionSingle ExpressionL="${ev:空天姬魚識模式}" ExpressionR="0" ConditionType="StringEqualCase" />  
+        控制海釣模式 != "1" && // <ConditionSingle ExpressionL="${v:空天姬控制海釣模式}" ExpressionR="1" ConditionType="NumericNotEqual" />  
+        !魚眼模式() && // <ConditionSingle ExpressionL="${ev:空天姬魚眼模式}" ExpressionR="0" ConditionType="StringEqualCase" />  
+        !拍水模式() && // <ConditionSingle ExpressionL="${ev:空天姬拍水模式}" ExpressionR="0" ConditionType="StringEqualCase" />  
+        空岛模式 != "1" // <ConditionSingle ExpressionL="${ev:空天姬空岛模式}" ExpressionR="1" ConditionType="NumericNotEqual" />  
     )  
     {  
-        Command($"/e {KTJGetTranslationByIndex("消息鱼眼", 空天姬配置["界面语言"].ToInt())}");  
+        Command($"/e {KTJGetTranslationByIndex("消息鱼眼", 空天姬配置["界面语言"].ToInt())}"); // <Action OrderNumber="109" NamedCallbackName="command" NamedCallbackParam="/e ${storage:KTJGetTranslationByIndex(消息fisheye,${pd:空天姬配置[界面语言]})}" />  
     }  
   
     // Action 110: 发送阶段参数消息  
     if (  
-        空天姬阶段参数 != "" &&  
-        !鱼识模式() &&  
-        控制海釣模式 != "1" &&  
-        !魚眼模式() &&  
-        !拍水模式() &&  
-        空岛模式 != "1"  
+        空天姬阶段参数 != "" && // <ConditionSingle ExpressionL="${空天姬阶段参数}" ConditionType="StringNotEqualCase" />  
+        !鱼识模式() && // <ConditionSingle ExpressionL="${ev:空天姬魚識模式}" ExpressionR="0" ConditionType="StringEqualCase" />  
+        控制海釣模式 != "1" && // <ConditionSingle ExpressionL="${v:空天姬控制海釣模式}" ExpressionR="1" ConditionType="NumericNotEqual" />  
+        !魚眼模式() && // <ConditionSingle ExpressionL="${ev:空天姬魚眼模式}" ExpressionR="0" ConditionType="StringEqualCase" />  
+        !拍水模式() && // <ConditionSingle ExpressionL="${ev:空天姬拍水模式}" ExpressionR="0" ConditionType="StringEqualCase" />  
+        空岛模式 != "1" // <ConditionSingle ExpressionL="${ev:空天姬空岛模式}" ExpressionR="1" ConditionType="NumericNotEqual" />  
     )  
     {  
-        Command($"/e {KTJGetTranslationByIndex($"消息阶段参数{空天姬阶段参数}", 空天姬配置["界面语言"].ToInt())}");  
+        Command($"/e {KTJGetTranslationByIndex($"消息阶段参数{空天姬阶段参数}", 空天姬配置["界面语言"].ToInt())}"); // <Action OrderNumber="110" NamedCallbackName="command" NamedCallbackParam="/e ${storage:KTJGetTranslationByIndex(消息stageparams${空天姬阶段参数},${pd:空天姬配置[界面语言]})}" />  
     }  
   
     // Action 111: 发送拍水后预设消息  
     if (  
-        空天姬拍水后预设 != "" &&  
-        !鱼识模式() &&  
-        控制海釣模式 != "1" &&  
-        !魚眼模式() &&  
-        !拍水模式() &&  
-        空岛模式 != "1"  
+        空天姬拍水后预设 != "" && // <ConditionSingle ExpressionL="${空天姬拍水后预设}" ConditionType="StringNotEqualCase" />  
+        !鱼识模式() && // <ConditionSingle ExpressionL="${ev:空天姬魚識模式}" ExpressionR="0" ConditionType="StringEqualCase" />  
+        控制海釣模式 != "1" && // <ConditionSingle ExpressionL="${v:空天姬控制海釣模式}" ExpressionR="1" ConditionType="NumericNotEqual" />  
+        !魚眼模式() && // <ConditionSingle ExpressionL="${ev:空天姬魚眼模式}" ExpressionR="0" ConditionType="StringEqualCase" />  
+        !拍水模式() && // <ConditionSingle ExpressionL="${ev:空天姬拍水模式}" ExpressionR="0" ConditionType="StringEqualCase" />  
+        空岛模式 != "1" // <ConditionSingle ExpressionL="${ev:空天姬空岛模式}" ExpressionR="1" ConditionType="NumericNotEqual" />  
     )  
     {  
-        Command($"/e {KTJGetTranslationByIndex($"消息拍水后预设{空天姬拍水后预设}", 空天姬配置["界面语言"].ToInt())}");  
+        Command($"/e {KTJGetTranslationByIndex($"消息拍水后预设{空天姬拍水后预设}", 空天姬配置["界面语言"].ToInt())}"); // <Action OrderNumber="111" NamedCallbackName="command" NamedCallbackParam="/e ${storage:KTJGetTranslationByIndex(消息postshotpreset${空天姬拍水后预设},${pd:空天姬配置[界面语言]})}" />  
     }  
   
     // Action 112: 触发初始化完成  
-    触发("b7f5e6a2-9f8b-4d5c-8e2a-5d6f7a8c9b0d", force: "regexp");  
+    触发("b7f5e6a2-9f8b-4d5c-8e2a-5d6f7a8c9b0d", force: "regexp"); // <Action OrderNumber="112" TriggerId="b7f5e6a2-9f8b-4d5c-8e2a-5d6f7a8c9b0d" TriggerForce="regexp" /> // Trigger: (未在列表中，ID未知)  
 }  
 ```  
 ### Handle 方法  
@@ -1652,7 +1684,7 @@ public static void Handle(object _1, string val) {
         "鱼眼",   "鱼影", "钓组",   "不收集", "多提", "回收",  
       };  
   
-          
+  
     Regex 正则提取 = new(@"^【?[?？]?([^】]+)】?");  
     Regex 正则鱼名否定符 = new(@"^【?[?？][^?？]");  
   
@@ -1972,16 +2004,16 @@ int 可用采集力 =
 ```csharp  
 // 基本模式技能（大鱼猎手、耐心II）所需的采集力。  
 // 用来判断技能优先级，在预设解析时赋值。  
-int 模式所需采集力 =   
+int 模式所需采集力 =  
     钓法基本模式 == 1 // 1 = 平钓 | 2 = 大鱼 | 3 = 耐心  
-    ? (   
-        是否存在手法修饰词("收藏品")   
-        ? ( 是否处于海钓模式() ? 200 : 400 )   
-        : 0   
-    )   
-    : (   
+    ? (  
+        是否存在手法修饰词("收藏品")  
+        ? ( 是否处于海钓模式() ? 200 : 400 )  
+        : 0  
+    )  
+    : (  
         钓法基本模式 == 2  
-        ? ( 是否处于海钓模式() ? 200 : 400 )   
+        ? ( 是否处于海钓模式() ? 200 : 400 )  
         : 560  
     );  
 ```  
@@ -1990,19 +2022,19 @@ int 模式所需采集力 =
 ```csharp  
 // 计算一轮有效竿最多所需的采集力。  
 // 用来判断技能优先级，在预设解析时赋值。  
-int 额外所需采集力 = 模式所需采集力 +   
-    (是否存在预设参数("拍目标")   
+int 额外所需采集力 = 模式所需采集力 +  
+    (是否存在预设参数("拍目标")  
     ? 200  
-    : 0) +   
+    : 0) +  
     (是否存在预设参数("专一目标")  
     ? 350  
-    : 0) +   
+    : 0) +  
     ((是否存在手法修饰词("重随") || 是否存在手法修饰词("鱼影"))  
     ? 60  
     : 0) +  
     (是否存在手法修饰词("鱼篓")  
     ? 100  
-    : 0) +   
+    : 0) +  
     (是否存在手法修饰词("多提")  
     ? (多提手法类型 == 3 ? 684 : 384) // 得出当前钓法一次多提所需的最大采集力  
     : 0);  
@@ -2011,8 +2043,8 @@ int 额外所需采集力 = 模式所需采集力 +
 ### 额外所需采集力低优先  
 计算「不那么重要」的技能所需的采集力。  
 ```csharp  
-int 额外所需采集力低优先 = (是否存在预设参数("拍目标") ? 200 : 0) +   
-    (是否存在手法修饰词("重随") && 是否存在手法修饰词("鱼影") ? 60 : 0) +   
+int 额外所需采集力低优先 = (是否存在预设参数("拍目标") ? 200 : 0) +  
+    (是否存在手法修饰词("重随") && 是否存在手法修饰词("鱼影") ? 60 : 0) +  
     (是否存在手法修饰词("鱼篓") ? 100 : 0);  
 ```  
   
@@ -2024,9 +2056,9 @@ int 额外所需采集力低优先 = (是否存在预设参数("拍目标") ? 20
 // 3 = 三重提钩  
 // 4 = 双重提钩  
 // 5 = 宇宙提钩（宇宙探索中捕鱼人在某些高等级任务，鱼咬饵时可使用一个任务指令）  
-int 多提手法类型 =   
+int 多提手法类型 =  
     (  
-        获取参数值("技巧提钩1") +   
+        获取参数值("技巧提钩1") +  
         获取参数值("技巧提钩2") +  
         获取参数值("技巧提钩3") +  
         获取参数值("技巧提钩4") +  
@@ -2047,7 +2079,7 @@ bool 熟练渔技()
   
 private bool 是否满足熟练渔技基本条件()  
 {  
-    return 熟练渔技亮起 && // 图标周围有高亮虚线的状态就视为亮起   
+    return 熟练渔技亮起 && // 图标周围有高亮虚线的状态就视为亮起  
            !是否存在状态("大鱼猎手") &&  
            !是否存在状态("不受以小钓大发动条件限制") && // 不能持有熟练渔技的buff  
            !是否存在状态("提钩成功率降低") && // 不能持有耐心Buff，似乎2种耐心有不同的ID  
@@ -2407,8 +2439,8 @@ private bool 是否满足窗口期时间条件()
                鱼眼结束时间存在() ? (鱼眼结束时间 - 当前时间戳) : 4200,  
                鱼识模式() ? (控制鱼识结束时间 - 当前时间戳) : 4200,  
                控制幻海流状态() ? ((控制幻海流结束时刻 - 当前时间戳毫秒) / 1000) : 4200,  
-               (区域ID == 900 || 区域ID == 1163) ?   
-                   (控制海域时刻存在() ? ((控制海域时刻 + 390000) / 1000 - 当前时间戳) : 4200) :   
+               (区域ID == 900 || 区域ID == 1163) ?  
+                   (控制海域时刻存在() ? ((控制海域时刻 + 390000) / 1000 - 当前时间戳) : 4200) :  
                    Math.Min(  
                        最大ET结束时间存在() ? (最大ET结束时间 - 当前时间戳) : 4200,  
                        天气转换时间存在() ? (天气转换时间 - 当前时间戳) : 4200  
@@ -2474,7 +2506,7 @@ private bool 是否满足专一垂钓条件()
   
 private int 计算专一所需采集力()  
 {  
-    return 额外所需采集力 - 额外所需采集力低优先 -   
+    return 额外所需采集力 - 额外所需采集力低优先 -  
            (是否存在手法修饰词("多提") ? (多提手法类型 == 3 ? 684 : 384) : 0); // 额外所需采集力、额外所需采集力低优先、多提手法类型 见前文  
 }  
 ```  
@@ -2494,7 +2526,7 @@ async Task 使用技能()
     {  
         // Action 1: 设置无消耗技能判断  
         // 一个布尔值，配合动作2，目的是如果下一个动作是无消耗技能（是抛竿或以小钓大），且满足使用强心剂的条件，就阻塞技能来使用强心剂，以减少强心剂cd空转。  
-        无消耗技能判断 =   
+        无消耗技能判断 =  
             (技能列表[当前索引] == "抛竿" || 技能列表[当前索引] == "以小钓大") ? 1 : 0;  
   
         // Action 2: 设置强心剂判断（第一次）  
@@ -2526,18 +2558,18 @@ private bool 是否满足强心剂使用条件()
 {  
     return !强心剂超时() &&  
            (控制强心剂 || 控制强心剂提前I) && // 强心剂使用未超时 且 强心剂已冷却或即将冷却完成（冷却还剩半秒时视为即将冷却）  
-           当前GP <= (最大GP - (!是否存在手法修饰词("引诱") ?   
-               控制强心剂GP防溢出 + 控制幻海流强心剂修正 :   
-               控制强心剂GP - 16));   
+           当前GP <= (最大GP - (!是否存在手法修饰词("引诱") ?  
+               控制强心剂GP防溢出 + 控制幻海流强心剂修正 :  
+               控制强心剂GP - 16));  
            // 上面这个表达式意为：  
            // 1，先判断强心剂冷却  
            // 2，防溢出部分，如果当前gp 低于或等于 最大gp - 强心剂回复量 + n跳的自然回复量（防溢出目的），则可使用强心剂。  
            // 防溢出的逻辑：等待鱼咬饵时会有自然回复量，在防溢出时需要处理这部分。  
            // ·存在修饰词引诱时  
-           // 回复量 =   
+           // 回复量 =  
            // 强心剂回复量 + 每跳的自然回复量 * ( 6 + ( 处在幻海流 ? 4 : 0 ) ) // 处在幻海流时，经常碰不到目标竿，因此gp消耗较少，计算时需要上调自然回复量的tick数  
            // ·不存在修饰词引诱时  
-           // 回复量 =   
+           // 回复量 =  
            // 强心剂回复量 - 每跳的自然回复量 * 2 // 因为在需要用满引诱时，抛竿后就会立刻消耗采集力，因此不需要留出自然回复空间。又因为在空岛模式场景下，有个高效的第一竿手法必须允许在使用高级强心剂时直接溢出一些gp才能完成，所以再减去一些采集力。  
 }  
 ```  
@@ -2839,25 +2871,25 @@ async Task 真空期处理()
 {  
     // Action 1: 设置真空期  
     // 指示当前处于咬饵真空期  
-    真空期 = "1";  
+    真空期 = "1"; // <Action OrderNumber="1" VariableOp="SetString" VariableName="空天姬真空期" VariableExpression="1" />  
   
     // Action 2: 初始化重随判断  
-    重随判断 = "";  
+    重随判断 = ""; // <Action OrderNumber="2" VariableName="空天姬重随判断" />  
   
     // Action 3: 初始化真空最大竿时判断  
-    真空最大竿时判断 = "";  
+    真空最大竿时判断 = ""; // <Action OrderNumber="3" VariableName="空天姬真空最大竿时判断" />  
   
     // Action 4: 初始化拍最大竿时判断  
-    拍最大竿时判断 = "";  
+    拍最大竿时判断 = ""; // <Action OrderNumber="4" VariableName="空天姬拍最大竿时判断" />  
   
     // Action 5: 设置真空最大竿时  
     // 锁定快照，用来计算真空期对竿时的影响  
     if (  
-        咬钩时刻 > 200 &&  
-        最大竿时 > 0.1  
+        等待咬饵 && // <ConditionSingle ExpressionL="${v:空天姬咬钩时刻}" ExpressionR="200" ConditionType="NumericGreater" />  
+        最大竿时 > 0.1 // <ConditionSingle ExpressionL="${v:空天姬最大竿时}" ExpressionR="0.1" ConditionType="NumericGreater" />  
     )  
     {  
-        真空最大竿时 = 最大竿时;  
+        真空最大竿时 = 最大竿时; // <Action OrderNumber="5" VariableOp="SetNumeric" VariableName="空天姬真空最大竿时" VariableExpression="${v:空天姬最大竿时}" />  
     }  
   
     // Action 6: 设置真空最大竿时判断  
@@ -2870,103 +2902,345 @@ async Task 真空期处理()
     //  
     // 因此如果使用了引诱，必须判断最小咬饵竿时推迟后的时间会不会超过目标竿的最大竿时。如果超过，需要重新设置最大竿时为当前竿时 + 5.5  
     if (  
-        咬钩时刻 > 200 &&  
-        最大竿时 > 0.1 &&  
-        (当前时间戳毫秒 - 咬钩时刻) / 1000 + 5.5 + 配置["延迟时间"] >= 真空最大竿时  
+        等待咬饵 && // <ConditionSingle ExpressionL="${v:空天姬咬钩时刻}" ExpressionR="200" ConditionType="NumericGreater" />  
+        最大竿时 > 0.1 && // <ConditionSingle ExpressionL="${v:空天姬最大竿时}" ExpressionR="0.1" ConditionType="NumericGreater" />  
+        (当前时间戳毫秒 - 咬钩时刻) / 1000 + 5.5 + 配置["延迟时间"] >= 真空最大竿时 // <ConditionSingle ExpressionL="( ${_timestampms} - ${v:空天姬咬钩时刻} ) / 1000 + 5.5 + ( ${pd:空天姬配置[延迟时间]} )" ExpressionR="${v:空天姬真空最大竿时}" ConditionType="NumericGreaterEqual" />  
     )  
     {  
-        真空最大竿时判断 = true;  
+        真空最大竿时判断 = true; // <Action OrderNumber="6" VariableOp="SetString" VariableName="空天姬真空最大竿时判断" VariableExpression="1" />  
     }  
   
     // Action 7: 重新设置最大竿时  
-    if (真空最大竿时判断)  
+    if (真空最大竿时判断) // <ConditionSingle ExpressionL="${ev:空天姬真空最大竿时判断}" ExpressionR="1" ConditionType="StringEqualCase" />  
     {  
-        最大竿时 = (当前时间戳毫秒 - 咬钩时刻) / 1000 + 5.5 + 配置["延迟时间"];  
+        最大竿时 = 当前竿时 + 5.5 + 配置["延迟时间"]; // <Action OrderNumber="7" VariableOp="SetNumeric" VariableName="空天姬最大竿时" VariableExpression="( ${_timestampms} - ${v:空天姬咬钩时刻} ) / 1000 + 5.5 + ( ${pd:空天姬配置[延迟时间]} )" />  
     }  
   
     // Action 8: 设置拍最大竿时判断  
+    // 一个同时也用来判断竿时的变量  
+    // 如果真空期后的最短咬饵竿时大于等于拍水目标竿竿时，则将咬饵时判断竿时用的变量的值设为前者  
     if (  
-        拍最大区间() &&  
-        (当前时间戳毫秒 - 咬钩时刻) / 1000 + 5.5 + 配置["延迟时间"] >= (撒饵() ? 拍最大区间 : 拍最大区间非撒饵)  
+        拍最大区间() && // <ConditionSingle ExpressionL="${ev:空天姬拍最大区间}" ExpressionR="1" ConditionType="StringEqualCase" />  
+        当前竿时 + 5.5 + 配置["延迟时间"] >= (撒饵() ? 拍最大区间 : 拍最大区间非撒饵) // <ConditionSingle ExpressionL="( ${_timestampms} - ${v:空天姬咬钩时刻} ) / 1000 + 5.5 + ( ${pd:空天姬配置[延迟时间]} )" ExpressionR="${v:空天姬拍最大区间${if:${ev:空天姬撒饵}?:非撒饵}}" ConditionType="NumericGreaterEqual" />  
     )  
     {  
-        拍最大竿时判断 = (当前时间戳毫秒 - 咬钩时刻) / 1000 + 5.5 + 配置["延迟时间"];  
+        拍最大竿时判断 = 当前竿时 + 5.5 + 配置["延迟时间"]; // <Action OrderNumber="8" VariableOp="SetNumeric" VariableName="空天姬拍最大竿时判断" VariableExpression="( ${_timestampms} - ${v:空天姬咬钩时刻} ) / 1000 + 5.5 + ( ${pd:空天姬配置[延迟时间]} )" />  
     }  
   
     // Action 9: 触发鱼影失败  
     if (  
-        !鱼影成功() &&  
-        存在手法修饰词("鱼影") &&  
-        咬钩时刻 > 200 &&  
-        引诱 > 2  
+        !鱼影成功() && // <ConditionSingle ExpressionL="${ev:空天姬鱼影成功}" ExpressionR="0" ConditionType="StringEqualCase" />  
+        存在手法修饰词("鱼影") && // <ConditionSingle ExpressionL="${ev:空天姬手法鱼影}" ExpressionR="1" ConditionType="StringEqualCase" />  
+        咬钩时刻 > 200 && // <ConditionSingle ExpressionL="${v:空天姬咬钩时刻}" ExpressionR="200" ConditionType="NumericGreater" />  
+        引诱 > 2 // <ConditionSingle ExpressionL="${v:空天姬引诱}" ExpressionR="2" ConditionType="NumericGreater" />  
     )  
     {  
-        await Task.Delay(2000 + (int)(配置["延迟时间"] * 1000));  
-        触发("bb9acc5f-2813-4ad3-87ea-7739dc37b917");  
+        await Task.Delay(2000 + (int)(配置["延迟时间"] * 1000)); // <Action OrderNumber="9" ExecutionDelayExpression="2000 + ( ${pd:空天姬配置[延迟时间]} ) * 1000" />  
+        触发("bb9acc5f-2813-4ad3-87ea-7739dc37b917"); // <Action OrderNumber="9" TriggerId="bb9acc5f-2813-4ad3-87ea-7739dc37b917" />  
     }  
   
     // Action 10: 重置真空期  
-    await Task.Delay(3500);  
-    真空期 = "";  
+    await Task.Delay(3500); // <Action OrderNumber="10" ExecutionDelayExpression="3500" />  
+    真空期 = ""; // <Action OrderNumber="10" VariableName="空天姬真空期" />  
   
     // Action 11: 初始化真空重随判断  
-    await Task.Delay(500);  
-    真空重随判断 = "";  
+    await Task.Delay(500); // <Action OrderNumber="11" ExecutionDelayExpression="500" />  
+    真空重随判断 = ""; // <Action OrderNumber="11" VariableName="空天姬真空重随判断" />  
   
     // Action 12: 设置真空重随判断  
     if (  
-        (  
-            真空最大竿时判断() &&  
-            !幻海流绝命竿() &&  
-            !鱼识绝命竿() &&  
-            咬钩时刻 > 200 &&  
-            !手法鱼眼绝命竿() &&  
-            (  
-                !鱼眼结束时间存在() ||  
-                鱼眼结束时间 - 当前时间戳 > 1  
-            ) &&  
-            (  
-                !鱼识模式() ||  
-                (  
-                    (  
-                        !鱼识结束时间存在() ||  
-                        鱼识结束时间 - 当前时间戳 > 1  
-                    ) &&  
-                    鱼识模式()  
-                )  
-            )  
-        ) &&  
-        (  
-            !存在手法修饰词("重随") ||  
-            引诱 >= 3  
-        )  
+        ( // <ConditionGroup Grouping="And">  
+            真空最大竿时判断() && // <ConditionSingle ExpressionL="${ev:空天姬真空最大竿时判断}" ExpressionR="1" ConditionType="StringEqualCase" />  
+            !幻海流绝命竿() && // <ConditionSingle ExpressionL="${ev:空天姬控制幻海流绝命竿}" ExpressionR="0" ConditionType="StringEqualCase" />  
+            !鱼识绝命竿() && // <ConditionSingle ExpressionL="${ev:空天姬鱼识绝命竿}" ExpressionR="0" ConditionType="StringEqualCase" />  
+            咬钩时刻 > 200 && // <ConditionSingle ExpressionL="${v:空天姬咬钩时刻}" ExpressionR="200" ConditionType="NumericGreater" />  
+            !手法鱼眼绝命竿() && // <ConditionSingle ExpressionL="${ev:空天姬手法鱼眼绝命竿}" ExpressionR="0" ConditionType="StringEqualCase" />  
+            ( // <ConditionGroup Grouping="Or">  
+                !鱼眼结束时间存在() || // <ConditionSingle ExpressionL="${ev:空天姬鱼眼结束时间}" ExpressionR="0" ConditionType="StringEqualCase" />  
+                鱼眼结束时间 - 当前时间戳 > 1 // <ConditionSingle ExpressionL="( ${v:空天姬鱼眼结束时间} ) - ${_timestamp}" ExpressionR="1" ConditionType="NumericGreater" />  
+            ) && // </ConditionGroup>  
+            ( // <ConditionGroup Grouping="Or">  
+                !鱼识模式() || // <ConditionSingle ExpressionL="${ev:空天姬鱼识模式}" ExpressionR="0" ConditionType="StringEqualCase" />  
+                ( // <ConditionGroup Grouping="And">  
+                    ( // <ConditionGroup Grouping="Or">  
+                        !鱼识结束时间存在() || // <ConditionSingle ExpressionL="${ev:空天姬控制鱼识结束时间}" ExpressionR="0" ConditionType="StringEqualCase" />  
+                        鱼识结束时间 - 当前时间戳 > 1 // <ConditionSingle ExpressionL="( ${v:空天姬控制鱼识结束时间} ) - ${_timestamp}" ExpressionR="1" ConditionType="NumericGreater" />  
+                    ) && // </ConditionGroup>  
+                    鱼识模式() // <ConditionSingle ExpressionL="${ev:空天姬鱼识模式}" ExpressionR="1" ConditionType="StringEqualCase" />  
+                ) // </ConditionGroup>  
+            ) // </ConditionGroup>  
+        ) && // </ConditionGroup>  
+        ( // <ConditionGroup Grouping="Or">  
+            !存在手法修饰词("重随") || // <ConditionSingle ExpressionL="${ev:空天姬手法重随}" ExpressionR="0" ConditionType="StringEqualCase" />  
+            引诱 >= 3 // <ConditionSingle ExpressionL="${v:空天姬引诱}" ExpressionR="3" ConditionType="NumericGreaterEqual" />  
+        ) // </ConditionGroup>  
     )  
     {  
-        真空重随判断 = "1";  
+        真空重随判断 = "1"; // <Action OrderNumber="12" VariableOp="SetString" VariableName="空天姬真空重随判断" VariableExpression="1" />  
     }  
   
     // Action 13: 触发真空重随  
-    if (真空重随判断())  
+    if (真空重随判断()) // <ConditionSingle ExpressionL="${ev:空天姬真空重随判断}" ExpressionR="1" ConditionType="StringEqualCase" />  
     {  
-        触发("bb9acc5f-2813-4ad3-87ea-7739dc37b917");  
+        触发("bb9acc5f-2813-4ad3-87ea-7739dc37b917"); // <Action OrderNumber="13" TriggerId="bb9acc5f-2813-4ad3-87ea-7739dc37b917" />  
     }  
   
     // Action 14: 设置重随判断  
     if (  
-        !真空重随判断() ||  
-        真空最大竿时判断()  
+        !真空重随判断() || // <ConditionSingle ExpressionL="${ev:空天姬真空重随判断}" ExpressionR="0" ConditionType="StringEqualCase" />  
+        真空最大竿时判断() // <ConditionSingle ExpressionL="${ev:空天姬真空最大竿时判断}" ExpressionR="1" ConditionType="StringEqualCase" />  
     )  
     {  
-        重随判断 = "1";  
+        重随判断 = "1"; // <Action OrderNumber="14" VariableOp="SetString" VariableName="空天姬重随判断" VariableExpression="1" />  
     }  
   
     // Action 15: 触发引诱重随  
     if (  
-        !真空重随判断() ||  
-        真空最大竿时判断()  
+        !真空重随判断() || // <ConditionSingle ExpressionL="${ev:空天姬真空重随判断}" ExpressionR="0" ConditionType="StringEqualCase" />  
+        真空最大竿时判断() // <ConditionSingle ExpressionL="${ev:空天姬真空最大竿时判断}" ExpressionR="1" ConditionType="StringEqualCase" />  
     )  
     {  
-        触发("8262bba8-8731-46b6-9447-ed9d8d1991b2", "引诱重随");  
+        触发("8262bba8-8731-46b6-9447-ed9d8d1991b2", "引诱重随"); // <Action OrderNumber="15" TriggerId="8262bba8-8731-46b6-9447-ed9d8d1991b2" TriggerText="空天姬引诱重随" />  
     }  
 }  
 ```  
+  
+## 提钩  
+```cs  
+async Task 推送提钩(Match regexMatch)  
+{  
+    // 匹配正则表达式 "^空天姬咬饵：(?<type>[123])" 1=! 2=!! 3=!!!  
+    string type = regexMatch.Groups["type"].Value;  
+  
+    // 触发器条件  
+    if (空天姬控制海钓模式 == "0" && 空天姬控制暂停 == "0")  
+    {  
+        // Action 1: 初始化变量  
+  
+        // Action 2: 设置提钩类型 非!时默认使用强力  
+        空天姬提钩类型 = type > "1" ? "强力" : "精准";  
+  
+        // Action 3: 检查是否拥有撒饵buff，设置标记  
+        if (空天姬撒饵 == "0")  
+        {  
+            空天姬提钩非撒饵 = "非撒饵";  
+        }  
+  
+        // Action 4: 设置竿时快照用于判断  
+        空天姬提钩咬饵时刻 = 空天姬咬钩时刻;  
+  
+        // Action 5: 设置数量条件差值 用于防止多提导致数量溢出，  
+        // 例如要求数量为2，提钩类型提供为三提，则不会使用三提而使用双提  
+        // 如果已有数量为 1/2，则不使用三提也不使用双提而使用单提。  
+        // 因此需要维护1个表示已在该钓场钓到的对应类型的鱼，需要记录的鱼类会在钓法参数中提供。可以在预设解析部分找到，或详询作者  
+        if (  
+            空天姬鱼识参数 == "1" //存在鱼识钓法参数  
+        && 空天姬鱼识状态 == "0" //  
+        && 空天姬大鱼计数参数 == "1"  
+        || 空天姬阶段参数 == "1"  
+        )  
+        {  
+            空天姬提钩数量条件差值 = (  
+                (int.Parse("0" + 空天姬目标[1][1]) - int.Parse("0" + 空天姬目标[3][1]) > 0 ? int.Parse("0" + 空天姬目标[1][1]) - int.Parse("0" + 空天姬目标[3][1]) : 0) +  
+                (int.Parse("0" + 空天姬目标[1][2]) - int.Parse("0" + 空天姬目标[3][2]) > 0 ? int.Parse("0" + 空天姬目标[1][2]) - int.Parse("0" + 空天姬目标[3][2]) : 0) +  
+                (int.Parse("0" + 空天姬目标[1][3]) - int.Parse("0" + 空天姬目标[3][3]) > 0 ? int.Parse("0" + 空天姬目标[1][3]) - int.Parse("0" + 空天姬目标[3][3]) : 0)  
+            );  
+        }  
+  
+        // Action 6: 设置提钩判断  
+        if (  
+            (  
+                int.Parse("0" + 空天姬最大竿时) == 0 ||  
+                (  
+                    空天姬提钩咬饵时刻 <= 空天姬大鱼最大区间[空天姬提钩非撒饵][空天姬以小钓大阶段] + 空天姬配置["延迟时间"] &&  
+                    空天姬拍最大区间[空天姬提钩非撒饵] + 空天姬配置["延迟时间"] > 空天姬大鱼最大区间[空天姬提钩非撒饵][空天姬以小钓大阶段] + 空天姬配置["延迟时间"]  
+                ) ||  
+                (  
+                    空天姬提钩咬饵时刻 <= 空天姬最大竿时 &&  
+                    (  
+                        空天姬拍最大区间[空天姬提钩非撒饵] < 空天姬大鱼最大区间[空天姬提钩非撒饵][空天姬以小钓大阶段] + 空天姬配置["延迟时间"] ||  
+                        空天姬引诱 == "1"  
+                    )  
+                )  
+            ) &&  
+            空天姬提钩咬饵时刻 >= 空天姬最小竿时 &&  
+            Contain(type, 空天姬大鱼竿型[空天姬以小钓大阶段]) == "1" ||  
+            空天姬专一 == "1" ||  
+            空天姬提钩咬饵时刻 >= 200 ||  
+            Contain(type, 空天姬大鱼额外竿型[空天姬以小钓大阶段]) == "1"  
+        )  
+        {  
+            空天姬提钩判断 = 空天姬提钩咬饵时刻 <= 200 ? "1" : "0";  
+        }  
+  
+        // Action 7: 设置提钩判断为2  
+        if (  
+            (  
+                Contain(type, 空天姬拍竿型) == "1" &&  
+                空天姬拍水 == "0" &&  
+                空天姬以小钓大阶段 == "1" &&  
+                空天姬提钩咬饵时刻 < 200 &&  
+                空天姬拍竿型 == "1" &&  
+                (  
+                    _me.currentgp + ((空天姬控制强心剂 || 空天姬控制强心剂提前I) ? 空天姬控制强心剂GP : 0) - (空天姬饵鱼模式 ? 100 : 0) >= 空天姬额外所需采集力 ||  
+                    空天姬拍占位 == "1"  
+                )  
+            ) &&  
+            (  
+                空天姬提钩咬饵时刻 <= 空天姬拍最大区间[空天姬提钩非撒饵] ||  
+                int.Parse("0" + 空天姬拍最大区间[空天姬提钩非撒饵]) == 0 ||  
+                空天姬提钩咬饵时刻 <= 空天姬拍最大竿时判断  
+            ) &&  
+            空天姬提钩咬饵时刻 >= 空天姬拍最小区间[空天姬提钩非撒饵] &&  
+            int.Parse("0" + 空天姬提钩判断) == 0 &&  
+            (  
+                空天姬鱼眼结束时间 == "0" ||  
+                (int.Parse(空天姬鱼眼结束时间) - _timestamp) > 12  
+            ) &&  
+            (  
+                空天姬鱼识模式 == "0" ||  
+                (  
+                    (空天姬控制鱼识结束时间 == "0" || (int.Parse(空天姬控制鱼识结束时间) - _timestamp) > 12) &&  
+                    空天姬鱼识模式 == "1"  
+                )  
+            ) ||  
+            (  
+                空天姬预拍水模式 == "1" &&  
+                空天姬控制鱼计 < 9 &&  
+                int.Parse("0" + 空天姬提钩判断) == 0 &&  
+                空天姬预拍水模式攒鱼计 == "1"  
+            )  
+        )  
+        {  
+            空天姬提钩判断 = "2";  
+        }  
+  
+        // Action 8: 设置提钩判断为3  
+        if (  
+            空天姬控制宇宙提钩 != "0" &&  
+            (  
+                (空天姬提钩判断 == "1" && 空天姬大鱼技巧提钩[空天姬以小钓大技巧提钩阶段] == "5") ||  
+                (空天姬专一 == "1" && 空天姬专一多提 == "5") ||  
+                (空天姬提钩判断 == "2" && 空天姬大鱼技巧提钩1 == "5")  
+            )  
+        )  
+        {  
+            空天姬提钩判断 = "3";  
+        }  
+  
+        // Action 9: 设置提钩（判断为2）  
+        if (空天姬提钩判断 == "2")  
+        {  
+            空天姬提钩 = 空天姬耐心状态  
+                ? (空天姬大鱼技巧提钩1 == "1" && type == "3" ? "精准" : 空天姬提钩类型) + "提钩"  
+                : (  
+                    空天姬大鱼技巧提钩1 == "3" && _me.currentgp >= 692  
+                        ? (空天姬提钩数量条件差值 ? (空天姬提钩数量条件差值 >= 3 ? "三重" : (空天姬提钩数量条件差值 >= 2 ? "双重" : "")) : "三重")  
+                        : (空天姬大鱼技巧提钩1 > "2" && 空天姬大鱼技巧提钩1 != "5" && _me.currentgp >= 392  
+                            ? (空天姬提钩数量条件差值 ? (空天姬提钩数量条件差值 >= 2 ? "双重" : "") : "双重")  
+                            : "")  
+                ) + "提钩";  
+        }  
+  
+        // Action 10: 设置提钩（判断为1，非专一）  
+        if (空天姬提钩判断 == "1" && 空天姬专一 == "0")  
+        {  
+            空天姬提钩 = 空天姬耐心状态  
+                ? (空天姬大鱼技巧提钩[空天姬以小钓大技巧提钩阶段] == "1" && type == "3" ? "精准" : 空天姬提钩类型) + "提钩"  
+                : (  
+                    空天姬大鱼技巧提钩[空天姬以小钓大技巧提钩阶段] == "3" && _me.currentgp >= 692  
+                        ? (空天姬提钩数量条件差值 ? (空天姬提钩数量条件差值 >= 3 ? "三重" : (空天姬提钩数量条件差值 >= 2 ? "双重" : "")) : "三重")  
+                        : (空天姬大鱼技巧提钩[空天姬以小钓大技巧提钩阶段] > "2" && 空天姬大鱼技巧提钩[空天姬以小钓大技巧提钩阶段] != "5" && _me.currentgp >= 392  
+                            ? (空天姬提钩数量条件差值 ? (空天姬提钩数量条件差值 >= 2 ? "双重" : "") : "双重")  
+                            : "")  
+                ) + "提钩";  
+        }  
+  
+        // Action 11: 设置提钩（判断为1，额外竿型）  
+        if (空天姬提钩判断 == "1" && Contain(type, 空天姬大鱼额外竿型[空天姬以小钓大阶段]) == "1")  
+        {  
+            空天姬提钩 = 空天姬耐心状态  
+                ? (空天姬大鱼技巧提钩[空天姬以小钓大技巧提钩阶段] == "1" && type == "3" ? "精准" : 空天姬提钩类型) + "提钩"  
+                : "" + "提钩";  
+        }  
+  
+        // Action 12: 设置提钩（专一，非判断3）  
+        if (空天姬专一 == "1" && 空天姬提钩判断 != "3")  
+        {  
+            空天姬提钩 = 空天姬耐心状态  
+                ? (int.Parse("0" + 空天姬专一多提) == 1 && type == "3" ? "精准" : 空天姬提钩类型) + "提钩"  
+                : (  
+                    空天姬专一多提  
+                        ? (空天姬专一多提 == "3" && _me.currentgp >= 692  
+                            ? (空天姬提钩数量条件差值 ? (空天姬提钩数量条件差值 >= 3 ? "三重" : (空天姬提钩数量条件差值 >= 2 ? "双重" : "")) : "三重")  
+                            : (_me.currentgp >= 392 && int.Parse("0" + 空天姬专一多提) == 4 && int.Parse("0" + 空天姬专一多提) != 5  
+                                ? (空天姬提钩数量条件差值 ? (空天姬提钩数量条件差值 >= 2 ? "双重" : "") : "双重")  
+                                : "")  
+                        )  
+                        : ""  
+                ) + "提钩";  
+        }  
+  
+        // Action 13: 设置提钩（判断为3）  
+        if (空天姬提钩判断 == "3")  
+        {  
+            空天姬提钩 = "宇宙提钩";  
+        }  
+  
+        // Action 14: 设置歇竿  
+        if (空天姬提钩咬饵时刻 < 200 && 空天姬提钩 == "")  
+        {  
+            空天姬提钩 = "歇竿";  
+        }  
+  
+        // Action 16: 设置双提（低等级/禁用）  
+        if (  
+            (_me.level < 65 || _me.level < 90 || 空天姬禁用双提 == "1") &&  
+            Regex.IsMatch(空天姬提钩, "双重|三重")  
+        )  
+        {  
+            空天姬提钩 = (空天姬禁用双提 ? "" : (_me.level < 65 ? "" : "双重")) + "提钩";  
+        }  
+  
+        // Action 17: 设置普通提钩  
+        if (  
+            空天姬耐心状态 == "1" &&  
+            空天姬提钩 == "1" &&  
+            _me.CurrentGP <= 50 - (空天姬控制采集力恢复速度 ?? 1) * 2 &&  
+            空天姬提钩判断 != "3"  
+        )  
+        {  
+            空天姬提钩 = "提钩";  
+        }  
+  
+        // Action 18: 执行提钩命令  
+        if (空天姬提钩 != "0" && 空天姬提钩判断 != "3")  
+        {  
+            Command($"/ac \"{空天姬技能[空天姬配置["语言"]][空天姬提钩]}\"");  
+        }  
+  
+        // Action 19: 触发执行（非宇宙提钩）  
+        if (空天姬提钩 != "0" && 空天姬提钩判断 != "3")  
+        {  
+            Log("空天姬执行", true);  
+            触发("77486bb5-979a-47bc-9547-0ceae445da95", force: "regexp"); // Trigger: 2.1 动作执行  
+        }  
+  
+        // Action 20: 触发执行（宇宙提钩）  
+        if (空天姬提钩 != "0" && 空天姬提钩判断 == "3")  
+        {  
+            Log("空天姬执行", true);  
+            触发("326786dd-7650-46a9-9032-f65e94b2c952", force: "regexp"); // Trigger: 2.2 宇宙提钩  
+        }  
+  
+        // Action 21: 记录竿型  
+        if (空天姬提钩咬饵时刻 >= 200 && 空天姬提钩判断 == "0")  
+        {  
+            await Task.Delay(120);  
+            Log($"空天姬竿型:{type}", true);  
+            触发("4868a45b-10b5-4f54-8b4a-38186ad0036f", $"空天姬咬饵：{type}"); // Trigger: 1.1 推送提钩  
+        }  
+    }  
+}  
+```  
+  
